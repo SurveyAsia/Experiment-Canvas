@@ -1,0 +1,360 @@
+{
+  "id": "survey_skenario_lengkap_2026",
+  "title": "Survei Demografi, Ketenagakerjaan & Layanan Publik 2026",
+  "description": "Kuesioner komprehensif untuk pengujian fitur logika tingkat pertanyaan (Part A), percabangan halaman (Part B), integrasi hierarki wilayah EMSIFA, dan komponen interaktif.",
+  "navigationMode": "wizard",
+  "pages": [
+    {
+      "id": "page_1",
+      "title": "Halaman 1: Skrining & Data Demografi",
+      "description": "Lengkapi data awal responden di bawah ini.",
+      "branchRules": [
+        {
+          "id": "branch_1",
+          "action": "completeSurvey",
+          "expression": "{usia} < 17"
+        },
+        {
+          "id": "branch_2",
+          "action": "skipToPage",
+          "targetPageId": "page_3",
+          "expression": "{status_pekerjaan} = 'mahasiswa'"
+        }
+      ],
+      "elements": [
+        {
+          "id": "q1_1",
+          "name": "nama_lengkap",
+          "type": "text",
+          "title": "Nama Lengkap Anda",
+          "isRequired": true,
+          "placeholder": "Contoh: Ahmad Fauzi"
+        },
+        {
+          "id": "q1_2",
+          "name": "usia",
+          "type": "number",
+          "title": "Berapa usia Anda saat ini (tahun)?",
+          "description": "Usia minimal untuk mengikuti kuesioner penuh adalah 17 tahun (Jika di bawah 17, survei akan otomatis selesai / screen-out).",
+          "isRequired": true,
+          "min": 10,
+          "max": 100
+        },
+        {
+          "id": "q1_3",
+          "name": "status_pekerjaan",
+          "type": "radio",
+          "title": "Apa status pekerjaan utama Anda saat ini?",
+          "description": "Pilihan Anda menentukan alur percabangan halaman berikutnya.",
+          "isRequired": true,
+          "choices": [
+            { "id": "opt_pns", "label": "PNS / Pegawai BUMN", "value": "pns" },
+            { "id": "opt_swasta", "label": "Karyawan Swasta", "value": "swasta" },
+            { "id": "opt_wirausaha", "label": "Wirausaha / Bisnis Mandiri", "value": "wirausaha" },
+            { "id": "opt_mhs", "label": "Mahasiswa / Pelajar", "value": "mahasiswa" },
+            { "id": "opt_tdk", "label": "Tidak Bekerja / Sedang Mencari Kerja", "value": "tidak_bekerja" }
+          ]
+        },
+        {
+          "id": "q1_4",
+          "name": "hobi",
+          "type": "checkbox",
+          "title": "Pilih bidang minat / hobi yang Anda sukai:",
+          "isRequired": false,
+          "choices": [
+            { "id": "hobi_tech", "label": "Teknologi & Komputer", "value": "teknologi" },
+            { "id": "hobi_sport", "label": "Olahraga & Kebugaran", "value": "olahraga" },
+            { "id": "hobi_art", "label": "Seni, Musik & Fotografi", "value": "seni" }
+          ]
+        },
+        {
+          "id": "q1_5",
+          "name": "portofolio_tech",
+          "type": "text",
+          "title": "Tautan Portofolio / GitHub / Karya Digital Anda",
+          "description": "Muncul otomatis jika Anda memilih minat Teknologi (visibleIf).",
+          "isRequired": false,
+          "placeholder": "https://github.com/username",
+          "visibleIf": "{hobi} contains 'teknologi'"
+        },
+        {
+          "id": "q1_6",
+          "name": "apakah_ada_catatan",
+          "type": "boolean",
+          "title": "Apakah Anda ingin memberikan catatan khusus pada tahap awal ini?",
+          "isRequired": false,
+          "labelTrue": "Ya, ada catatan",
+          "labelFalse": "Tidak ada"
+        },
+        {
+          "id": "q1_7",
+          "name": "catatan_khusus",
+          "type": "textarea",
+          "title": "Uraian Catatan Khusus",
+          "description": "Wajib diisi jika Anda memilih Ya pada pertanyaan sebelumnya (requiredIf).",
+          "isRequired": false,
+          "requiredIf": "{apakah_ada_catatan} = true",
+          "placeholder": "Tuliskan catatan khusus Anda..."
+        }
+      ]
+    },
+    {
+      "id": "page_2",
+      "title": "Halaman 2: Evaluasi Dunia Kerja & Karir",
+      "description": "Halaman ini khusus bagi responden yang berstatus sebagai pekerja (PNS, Swasta, atau Wirausaha).",
+      "visibleIf": "{status_pekerjaan} = 'pns' or {status_pekerjaan} = 'swasta' or {status_pekerjaan} = 'wirausaha'",
+      "elements": [
+        {
+          "id": "q2_1",
+          "name": "gaji_bulanan",
+          "type": "slider",
+          "title": "Sebagai {status_pekerjaan}, berapa perkiraan penghasilan rata-rata per bulan Anda?",
+          "min": 2,
+          "max": 50,
+          "step": 1,
+          "prefix": "Rp ",
+          "suffix": " Juta",
+          "isRequired": true
+        },
+        {
+          "id": "q2_2",
+          "name": "evaluasi_kantor",
+          "type": "matrix",
+          "matrixType": "single",
+          "title": "Evaluasi Lingkungan & Kondisi Tempat Kerja",
+          "isAllRowsRequired": true,
+          "isRequired": true,
+          "columns": [
+            { "id": "c1", "text": "Sangat Buruk", "value": "1" },
+            { "id": "c2", "text": "Cukup", "value": "2" },
+            { "id": "c3", "text": "Baik", "value": "3" },
+            { "id": "c4", "text": "Sangat Baik", "value": "4" }
+          ],
+          "rows": [
+            { "id": "r1", "text": "Kenyamanan Fasilitas Kerja", "value": "fasilitas" },
+            { "id": "r2", "text": "Dukungan & Kepemimpinan Atasan", "value": "atasan" },
+            { "id": "r3", "text": "Peluang Pengembangan Karir", "value": "jenjang_karir" }
+          ]
+        },
+        {
+          "id": "q2_3",
+          "name": "rating_kepuasan_kerja",
+          "type": "rating",
+          "title": "Secara keseluruhan, seberapa puas Anda dengan pekerjaan saat ini?",
+          "isRequired": true,
+          "ratingConfig": {
+            "maxRate": 5,
+            "minRateDescription": "Sangat Tidak Puas",
+            "maxRateDescription": "Sangat Puas"
+          }
+        },
+        {
+          "id": "q2_4",
+          "name": "alasan_kurang_puas",
+          "type": "textarea",
+          "title": "Apa kendala utama yang menyebabkan Anda kurang puas?",
+          "description": "Pertanyaan ini muncul dengan logika bersarang: jika rating <= 2 DAN status pekerjaan adalah PNS atau Swasta.",
+          "isRequired": false,
+          "visibleIf": "{rating_kepuasan_kerja} <= 2 and ({status_pekerjaan} = 'pns' or {status_pekerjaan} = 'swasta')",
+          "placeholder": "Jelaskan kendala Anda..."
+        },
+        {
+          "id": "q2_5",
+          "name": "apakah_sering_lembur",
+          "type": "boolean",
+          "title": "Apakah pekerjaan Anda sering menuntut lembur?",
+          "isRequired": false
+        },
+        {
+          "id": "q2_6",
+          "name": "kompensasi_lembur",
+          "type": "text",
+          "title": "Berapa besaran uang lembur per jam yang Anda terima?",
+          "description": "Bidang input ini terkunci (read-only / enableIf) kecuali jika pertanyaan lembur di atas bernilai Ya.",
+          "isRequired": false,
+          "enableIf": "{apakah_sering_lembur} = true",
+          "placeholder": "Contoh: Rp 50.000 / jam"
+        }
+      ]
+    },
+    {
+      "id": "page_3",
+      "title": "Halaman 3: Jenjang Pendidikan & Pengalaman Akademik",
+      "description": "Halo {nama_lengkap}, lengkapi riwayat akademik dan bidang studi yang paling Anda minati di bawah ini.",
+      "elements": [
+        {
+          "id": "q3_1",
+          "name": "jenjang_pendidikan",
+          "type": "dropdown",
+          "title": "Tingkat Pendidikan Terakhir / Sedang Ditempuh",
+          "isRequired": true,
+          "choices": [
+            { "id": "edu_sma", "label": "SMA / SMK Sederajat", "value": "sma" },
+            { "id": "edu_d3", "label": "Diploma 3 (D3)", "value": "d3" },
+            { "id": "edu_s1", "label": "Sarjana (S1)", "value": "s1" },
+            { "id": "edu_s2", "label": "Magister (S2)", "value": "s2" },
+            { "id": "edu_s3", "label": "Doktor (S3)", "value": "s3" }
+          ]
+        },
+        {
+          "id": "q3_2",
+          "name": "minat_topik",
+          "type": "tagbox",
+          "title": "Pilih 1 atau beberapa topik bidang studi yang paling Anda minati:",
+          "isRequired": true,
+          "maxSelectedChoices": 3,
+          "choices": [
+            { "id": "topik_ai", "label": "Kecerdasan Buatan (Artificial Intelligence)", "value": "ai" },
+            { "id": "topik_data", "label": "Sains Data & Statistik Terapan", "value": "data_science" },
+            { "id": "topik_bisnis", "label": "Manajemen Bisnis & Kewirausahaan", "value": "bisnis" },
+            { "id": "topik_desain", "label": "Desain Komunikasi Visual & UI/UX", "value": "desain" },
+            { "id": "topik_sosial", "label": "Ilmu Sosial & Kebijakan Publik", "value": "kebijakan" }
+          ]
+        },
+        {
+          "id": "q3_3",
+          "name": "daftar_organisasi",
+          "type": "paneldynamic",
+          "title": "Pengalaman Organisasi / Kepanitiaan (Panel Dinamis)",
+          "description": "Responden dapat menduplikasi formulir di bawah ini untuk menambahkan lebih dari satu riwayat organisasi.",
+          "isRequired": false,
+          "minPanelCount": 1,
+          "maxPanelCount": 5,
+          "panelAddText": "+ Tambah Riwayat Organisasi",
+          "panelRemoveText": "Hapus Riwayat",
+          "templateElements": [
+            {
+              "id": "tmpl_1",
+              "name": "nama_organisasi",
+              "type": "text",
+              "title": "Nama Organisasi / Lembaga",
+              "isRequired": true,
+              "placeholder": "Contoh: BEM Universitas / Himpunan Mahasiswa"
+            },
+            {
+              "id": "tmpl_2",
+              "name": "jabatan_peran",
+              "type": "text",
+              "title": "Jabatan / Peran Anda",
+              "isRequired": true,
+              "placeholder": "Contoh: Ketua Departemen / Anggota"
+            },
+            {
+              "id": "tmpl_3",
+              "name": "tahun_aktif",
+              "type": "number",
+              "title": "Tahun Aktif",
+              "isRequired": false,
+              "min": 2010,
+              "max": 2026
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "page_4",
+      "title": "Halaman 4: Domisili Wilayah (EMSIFA) & Pengesahan",
+      "description": "Lengkapi data domisili administrasi wilayah Indonesia dan bubuhkan tanda tangan digital Anda.",
+      "elements": [
+        {
+          "id": "q4_1",
+          "name": "domisili_lengkap",
+          "type": "region_hierarchy",
+          "title": "Wilayah Domisili Tempat Tinggal Anda",
+          "description": "Terintegrasi langsung dengan API Wilayah Indonesia EMSIFA (Provinsi -> Kab/Kota -> Kecamatan -> Kelurahan).",
+          "isRequired": true,
+          "regionConfig": {
+            "levels": ["province", "regency", "district", "village"],
+            "labels": {
+              "province": "Provinsi",
+              "regency": "Kabupaten / Kota",
+              "district": "Kecamatan",
+              "village": "Kelurahan / Desa"
+            },
+            "saveFormat": "composite"
+          }
+        },
+        {
+          "id": "q4_2",
+          "name": "unggah_identitas",
+          "type": "file",
+          "title": "Unggah Kartu Identitas (KTP / KTM / Kartu Pelajar)",
+          "description": "Maksimal 2 berkas dokumen dalam format gambar atau PDF.",
+          "isRequired": false,
+          "maxFileSizeMB": 5,
+          "maxFiles": 2,
+          "allowedExtensions": [".pdf", ".jpg", ".png", ".jpeg"]
+        },
+        {
+          "id": "q4_3",
+          "name": "biaya_transportasi",
+          "type": "number",
+          "title": "Biaya Pengganti Transportasi yang Diajukan (Rp)",
+          "description": "Isi nominal angka tanpa titik/koma untuk menguji kalkulasi otomatis di bawah.",
+          "isRequired": false,
+          "min": 0,
+          "max": 1000000,
+          "placeholder": "150000"
+        },
+        {
+          "id": "q4_4",
+          "name": "total_klaim_kompensasi",
+          "type": "expression",
+          "title": "Total Klaim Penggantian (+ Pajak/PPN 11%)",
+          "description": "Komponen Expression SurveyJS yang dihitung otomatis secara real-time: {biaya_transportasi} * 1.11",
+          "isRequired": false,
+          "expression": "{biaya_transportasi} * 1.11",
+          "displayStyle": "currency",
+          "currencyPrefix": "Rp ",
+          "decimalPlaces": 0
+        },
+        {
+          "id": "q4_5",
+          "name": "tanda_tangan_responden",
+          "type": "signaturepad",
+          "title": "Tanda Tangan Pengesahan oleh {nama_lengkap}",
+          "description": "Gunakan mouse atau layar sentuh untuk membubuhkan tanda tangan digital.",
+          "isRequired": true,
+          "canvasHeight": 160,
+          "penColor": "#0f172a",
+          "backgroundColor": "#f8fafc",
+          "clearButtonText": "Bersihkan Tanda Tangan"
+        },
+        {
+          "id": "q4_6",
+          "name": "banner_terima_kasih",
+          "type": "html",
+          "title": "Pernyataan Selesai",
+          "isRequired": false,
+          "htmlContent": "<div style=\"padding: 16px; border-radius: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;\"><strong>Terima Kasih, {nama_lengkap}!</strong><p style=\"margin-top: 4px; font-size: 13px;\">Data survei dari Anda (status: {status_pekerjaan}) terlindungi secara anonim dan digunakan sepenuhnya untuk riset statistik 2026.</p></div>"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "tr_mahasiswa_lembur",
+      "type": "setvalue",
+      "expression": "{status_pekerjaan} = 'mahasiswa'",
+      "setToName": "apakah_sering_lembur",
+      "setValue": false
+    },
+    {
+      "id": "tr_belum_bekerja_lembur",
+      "type": "setvalue",
+      "expression": "{status_pekerjaan} = 'belum_bekerja'",
+      "setToName": "apakah_sering_lembur",
+      "setValue": false
+    }
+  ],
+  "theme": {
+    "themeName": "orange",
+    "primaryColor": "#e86f32",
+    "fontFamily": "Inter",
+    "borderRadius": "md",
+    "headerView": "card"
+  },
+  "showCompletedPage": true,
+  "completedHtml": "<div style=\"text-align: center; padding: 24px;\">\n  <div style=\"width: 60px; height: 60px; margin: 0 auto 16px; border-radius: 50%; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 28px;\">✓</div>\n  <h2 style=\"font-size: 22px; font-weight: 700; color: #1e293b; margin-bottom: 8px;\">Terima Kasih, {nama_lengkap}!</h2>\n  <p style=\"font-size: 14px; color: #64748b; line-height: 1.6;\">Tanggapan survei Anda dengan status pekerjaan <strong>{status_pekerjaan}</strong> telah berhasil dicatat ke sistem SurveyAsia.</p>\n</div>"
+}
