@@ -1,0 +1,711 @@
+{
+  "$schema": "https://surveyjs.io/schemas/survey_schema.json",
+  "title": {
+    "default": "Survei Evaluasi Ekosistem Digital, Perilaku Finansial & Kesehatan Kerja Enterprise 2026",
+    "en": "Enterprise Digital Ecosystem, Financial Behavior & Occupational Health Survey 2026"
+  },
+  "description": {
+    "default": "Kuesioner kompleks dengan multi-halaman, percabangan bertingkat, kalkulasi dinamis, validasi lintas-pertanyaan, matriks dinamis, dan panel berulang.",
+    "en": "Complex questionnaire featuring multi-page branching, nested logic, dynamic calculations, cross-question validation, dynamic matrices, and repeating panels."
+  },
+  "logo": "https://example.com/assets/enterprise-logo.png",
+  "logoPosition": "right",
+  "logoWidth": "140px",
+  "logoHeight": "48px",
+  "firstPageIsStarted": true,
+  "startSurveyText": {
+    "default": "Mulai Kuesioner Kompleks",
+    "en": "Start Complex Survey"
+  },
+  "showProgressBar": "top",
+  "progressBarType": "questions",
+  "showQuestionNumbers": "onPage",
+  "questionErrorLocation": "bottom",
+  "storeOthersAsComment": true,
+  "clearInvisibleValues": "onHidden",
+  "checkErrorsMode": "onValueChanged",
+  "locale": "default",
+  "calculatedValues": [
+    {
+      "name": "var_umur",
+      "expression": "age({tanggal_lahir})",
+      "includeIntoResult": true
+    },
+    {
+      "name": "var_total_pengeluaran_bulanan",
+      "expression": "iif({pendapatan_bulanan} > 0, sum({rincian_pengeluaran.makan}, {rincian_pengeluaran.transport}, {rincian_pengeluaran.cicilan}, {rincian_pengeluaran.hiburan}), 0)",
+      "includeIntoResult": true
+    },
+    {
+      "name": "var_rasio_utang",
+      "expression": "iif({pendapatan_bulanan} > 0, round(({rincian_pengeluaran.cicilan} / {pendapatan_bulanan}) * 100, 2), 0)",
+      "includeIntoResult": true
+    },
+    {
+      "name": "var_skor_risiko_finansial",
+      "expression": "iif({var_rasio_utang} > 50, 100, iif({var_rasio_utang} > 30, 60, 20)) + iif({dana_darurat} = 'tidak_ada', 40, iif({dana_darurat} = 'kurang_3_bulan', 20, 0))",
+      "includeIntoResult": true
+    },
+    {
+      "name": "var_kategori_risiko",
+      "expression": "iif({var_skor_risiko_finansial} >= 100, 'KRITIS (High Risk)', iif({var_skor_risiko_finansial} >= 60, 'WASPADA (Medium Risk)', 'SEHAT (Low Risk)'))",
+      "includeIntoResult": true
+    },
+    {
+      "name": "var_jumlah_tanggungan",
+      "expression": "count({daftar_tanggungan})",
+      "includeIntoResult": true
+    },
+    {
+      "name": "var_skor_burnout",
+      "expression": "avg({matriks_kesehatan_kerja.kelelahan_fisik}, {matriks_kesehatan_kerja.stres_deadline}, {matriks_kesehatan_kerja.gangguan_tidur}, {matriks_kesehatan_kerja.kehilangan_motivasi})",
+      "includeIntoResult": true
+    }
+  ],
+  "triggers": [
+    {
+      "type": "complete",
+      "expression": "{persetujuan_etika} = false or {var_umur} < 17"
+    },
+    {
+      "type": "setvalue",
+      "expression": "{status_pekerjaan} = 'pengusaha' and {omzet_tahunan} >= 4800000000",
+      "setToName": "klasifikasi_pajak",
+      "setValue": "PKP (Pengusaha Kena Pajak)"
+    },
+    {
+      "type": "setvalue",
+      "expression": "{status_pekerjaan} = 'pengusaha' and {omzet_tahunan} < 4800000000",
+      "setToName": "klasifikasi_pajak",
+      "setValue": "UMKM Final PP 55"
+    },
+    {
+      "type": "copyvalue",
+      "expression": "{alamat_domisili_sama} = true",
+      "fromName": "alamat_ktp",
+      "setToName": "alamat_domisili"
+    },
+    {
+      "type": "runexpression",
+      "expression": "{var_skor_risiko_finansial} >= 100 and {var_skor_burnout} >= 4",
+      "runExpression": "setQuestionProperty('peringatan_darurat_holistik', 'visible', true)"
+    },
+    {
+      "type": "skip",
+      "expression": "{status_pekerjaan} = 'mahasiswa' or {status_pekerjaan} = 'pensiunan'",
+      "gotoName": "matriks_kesehatan_kerja"
+    }
+  ],
+  "pages": [
+    {
+      "name": "page_welcome_screening",
+      "title": "Gerbang Validasi & Persetujuan Etika",
+      "elements": [
+        {
+          "type": "html",
+          "name": "intro_banner",
+          "html": "<div style='padding:16px; border-left:4px solid #2563eb; background:#eff6ff;'><h3>Selamat Datang di Simulasi Kuesioner Kompleks</h3><p>Kuesioner ini menguji <b>20+ mekanisme logika</b>: screening usia otomatis, piping teks dinamis, validasi lintas-field, panel berulang, dan matriks berbobot. Responden berusia di bawah 17 tahun akan otomatis dihentikan.</p></div>"
+        },
+        {
+          "type": "boolean",
+          "name": "persetujuan_etika",
+          "title": "Apakah Anda menyetujui pemrosesan data anonim untuk kepentingan riset dan pengujian sistem ini?",
+          "isRequired": true,
+          "labelTrue": "Ya, Saya Setuju",
+          "labelFalse": "Tidak Setuju",
+          "validators": [
+            {
+              "type": "expression",
+              "expression": "{persetujuan_etika} = true",
+              "text": "Anda wajib menyetujui pernyataan etika untuk melanjutkan."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "name": "kode_referensi_undangan",
+          "title": "Masukkan Kode Undangan Survei (Format: ENT-2026-XXXX)",
+          "isRequired": true,
+          "visibleIf": "{persetujuan_etika} = true",
+          "maskType": "pattern",
+          "maskSettings": {
+            "pattern": "ENT-2026-9999"
+          },
+          "validators": [
+            {
+              "type": "regex",
+              "regex": "^ENT-2026-[0-9]{4}$",
+              "text": "Format kode harus ENT-2026- diikuti 4 digit angka (contoh: ENT-2026-8821)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "page_demografi_identitas",
+      "title": "Bagian 1: Profil Demografi, Lokasi & Piping Identitas",
+      "visibleIf": "{persetujuan_etika} = true",
+      "elements": [
+        {
+          "type": "panel",
+          "name": "panel_identitas_dasar",
+          "title": "Data Pribadi & Usia",
+          "elements": [
+            {
+              "type": "text",
+              "name": "nama_panggilan",
+              "title": "Nama Panggilan Anda",
+              "isRequired": true,
+              "placeholder": "Contoh: Budi"
+            },
+            {
+              "type": "text",
+              "name": "tanggal_lahir",
+              "title": "Tanggal Lahir (Sistem akan menghitung usia Anda secara otomatis)",
+              "inputType": "date",
+              "isRequired": true,
+              "startWithNewLine": false,
+              "maxValueExpression": "today()"
+            },
+            {
+              "type": "expression",
+              "name": "info_usia_terhitung",
+              "title": "Usia Terkalkulasi Saat Ini:",
+              "expression": "{var_umur}",
+              "displayStyle": "decimal",
+              "format": "{0} Tahun",
+              "visibleIf": "{tanggal_lahir} notempty"
+            },
+            {
+              "type": "text",
+              "name": "nik_ktp",
+              "title": "Nomor Induk Kependudukan (16 Digit NIK)",
+              "visibleIf": "{var_umur} >= 17",
+              "isRequired": true,
+              "maskType": "pattern",
+              "maskSettings": {
+                "pattern": "999999-999999-9999"
+              },
+              "validators": [
+                {
+                  "type": "text",
+                  "minLength": 16,
+                  "maxLength": 16,
+                  "text": "NIK harus tepat 16 digit angka."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "panel_alamat_bertingkat",
+          "title": "Alamat KTP & Domisili (Uji Copy-Value & Cascading Choices)",
+          "visibleIf": "{var_umur} >= 17",
+          "elements": [
+            {
+              "type": "dropdown",
+              "name": "provinsi",
+              "title": "Provinsi Sesuai KTP",
+              "isRequired": true,
+              "choices": [
+                {
+                  "value": "jateng",
+                  "text": "Jawa Tengah"
+                },
+                {
+                  "value": "jabar",
+                  "text": "Jawa Barat"
+                },
+                {
+                  "value": "dki",
+                  "text": "DKI Jakarta"
+                }
+              ]
+            },
+            {
+              "type": "dropdown",
+              "name": "kabupaten_kota",
+              "title": "Kabupaten / Kota (Opsi difilter otomatis berdasarkan Provinsi)",
+              "isRequired": true,
+              "startWithNewLine": false,
+              "visibleIf": "{provinsi} notempty",
+              "choices": [
+                {
+                  "value": "tegal_kab",
+                  "text": "Kabupaten Tegal (Slawi)",
+                  "visibleIf": "{provinsi} = 'jateng'"
+                },
+                {
+                  "value": "semarang",
+                  "text": "Kota Semarang",
+                  "visibleIf": "{provinsi} = 'jateng'"
+                },
+                {
+                  "value": "banyumas",
+                  "text": "Kabupaten Banyumas",
+                  "visibleIf": "{provinsi} = 'jateng'"
+                },
+                {
+                  "value": "bandung",
+                  "text": "Kota Bandung",
+                  "visibleIf": "{provinsi} = 'jabar'"
+                },
+                {
+                  "value": "bogor",
+                  "text": "Kabupaten Bogor",
+                  "visibleIf": "{provinsi} = 'jabar'"
+                },
+                {
+                  "value": "jaksel",
+                  "text": "Jakarta Selatan",
+                  "visibleIf": "{provinsi} = 'dki'"
+                },
+                {
+                  "value": "jakpus",
+                  "text": "Jakarta Pusat",
+                  "visibleIf": "{provinsi} = 'dki'"
+                }
+              ]
+            },
+            {
+              "type": "comment",
+              "name": "alamat_ktp",
+              "title": "Alamat Lengkap Sesuai KTP",
+              "isRequired": true,
+              "rows": 2
+            },
+            {
+              "type": "boolean",
+              "name": "alamat_domisili_sama",
+              "title": "Apakah alamat domisili Anda saat ini sama dengan alamat KTP?",
+              "defaultValue": false
+            },
+            {
+              "type": "comment",
+              "name": "alamat_domisili",
+              "title": "Alamat Domisili Saat Ini (Otomatis terisi jika memilih 'Ya' di atas)",
+              "isRequired": true,
+              "enableIf": "{alamat_domisili_sama} = false",
+              "rows": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "page_pekerjaan_finansial",
+      "title": "Bagian 2: Pekerjaan, Arus Kas & Audit Risiko Finansial",
+      "description": "Halo {nama_panggilan}, pada bagian ini sistem akan mengevaluasi rasio kesehatan finansial Anda secara real-time.",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "status_pekerjaan",
+          "title": "Apa status pekerjaan utama {nama_panggilan} saat ini?",
+          "isRequired": true,
+          "colCount": 2,
+          "choices": [
+            {
+              "value": "karyawan_swasta",
+              "text": "Karyawan Swasta / BUMN"
+            },
+            {
+              "value": "asn_tni_polri",
+              "text": "ASN / TNI / Polri"
+            },
+            {
+              "value": "pengusaha",
+              "text": "Pengusaha / Pemilik Bisnis"
+            },
+            {
+              "value": "freelancer",
+              "text": "Pekerja Lepas / Konsultan"
+            },
+            {
+              "value": "mahasiswa",
+              "text": "Mahasiswa (Skip ke Kesehatan Kerja)"
+            },
+            {
+              "value": "pensiunan",
+              "text": "Pensiunan (Skip ke Kesehatan Kerja)"
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "panel_khusus_pengusaha",
+          "title": "Detail Entitas Bisnis & Klasifikasi Pajak Otomatis",
+          "visibleIf": "{status_pekerjaan} = 'pengusaha'",
+          "elements": [
+            {
+              "type": "text",
+              "name": "omzet_tahunan",
+              "title": "Estimasi Omzet Kotor Tahunan (IDR)",
+              "isRequired": true,
+              "maskType": "currency",
+              "maskSettings": {
+                "prefix": "Rp ",
+                "precision": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "klasifikasi_pajak",
+              "title": "Klasifikasi Perpajakan (Terisi otomatis oleh Trigger berdasarkan batas Rp 4,8 Miliar)",
+              "readOnly": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "name": "pendapatan_bulanan",
+          "title": "Total Pendapatan Bersih Bulanan (Take-Home Pay) Anda (IDR)",
+          "isRequired": true,
+          "maskType": "currency",
+          "maskSettings": {
+            "prefix": "Rp ",
+            "precision": 0
+          },
+          "validators": [
+            {
+              "type": "numeric",
+              "minValue": 500000,
+              "text": "Masukkan nominal pendapatan minimal Rp 500.000."
+            }
+          ]
+        },
+        {
+          "type": "multipletext",
+          "name": "rincian_pengeluaran",
+          "title": "Rincian Pengeluaran Rutin Bulanan (Total tidak boleh melebihi 150% pendapatan bulanan)",
+          "isRequired": true,
+          "colCount": 2,
+          "items": [
+            {
+              "name": "makan",
+              "title": "Kebutuhan Pokok & Makan",
+              "isRequired": true,
+              "inputType": "number"
+            },
+            {
+              "name": "transport",
+              "title": "Transportasi & Utilitas",
+              "isRequired": true,
+              "inputType": "number"
+            },
+            {
+              "name": "cicilan",
+              "title": "Cicilan Utang / KPR / Kendaraan",
+              "isRequired": true,
+              "inputType": "number"
+            },
+            {
+              "name": "hiburan",
+              "title": "Gaya Hidup & Hiburan",
+              "isRequired": true,
+              "inputType": "number"
+            }
+          ],
+          "validators": [
+            {
+              "type": "expression",
+              "expression": "{var_total_pengeluaran_bulanan} <= ({pendapatan_bulanan} * 1.5)",
+              "text": "Total pengeluaran Anda ({var_total_pengeluaran_bulanan}) melampaui 150% dari pendapatan bulanan Anda. Mohon periksa kembali."
+            }
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "dana_darurat",
+          "title": "Berapa ketahanan dana darurat likuid yang Anda miliki saat ini?",
+          "isRequired": true,
+          "choices": [
+            {
+              "value": "lebih_6_bulan",
+              "text": "Lebih dari 6 bulan pengeluaran"
+            },
+            {
+              "value": "3_sampai_6_bulan",
+              "text": "3 sampai 6 bulan pengeluaran"
+            },
+            {
+              "value": "kurang_3_bulan",
+              "text": "Kurang dari 3 bulan pengeluaran"
+            },
+            {
+              "value": "tidak_ada",
+              "text": "Belum memiliki dana darurat"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "name": "ringkasan_kalkulasi_finansial",
+          "visibleIf": "{pendapatan_bulanan} > 0 and {dana_darurat} notempty",
+          "html": "<div style='padding:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px;'><strong>Audit Finansial Real-Time untuk {nama_panggilan}:</strong><ul><li>Total Pengeluaran Bulanan: <b>Rp {var_total_pengeluaran_bulanan}</b></li><li>Debt-to-Income Ratio (Rasio Cicilan): <b>{var_rasio_utang}%</b></li><li>Skor Risiko Finansial: <b>{var_skor_risiko_finansial} poin</b></li><li>Status Kesehatan Finansial: <b>{var_kategori_risiko}</b></li></ul></div>"
+        }
+      ]
+    },
+    {
+      "name": "page_tanggungan_dinamis",
+      "title": "Bagian 3: Struktur Tanggungan Keluarga (Dynamic Panel)",
+      "elements": [
+        {
+          "type": "boolean",
+          "name": "punya_tanggungan",
+          "title": "Apakah {nama_panggilan} memiliki anggota keluarga yang menjadi tanggungan finansial?",
+          "isRequired": true
+        },
+        {
+          "type": "paneldynamic",
+          "name": "daftar_tanggungan",
+          "title": "Daftar Anggota Keluarga Tanggungan (Maksimal 6 orang)",
+          "visibleIf": "{punya_tanggungan} = true",
+          "isRequired": true,
+          "panelCount": 1,
+          "minPanelCount": 1,
+          "maxPanelCount": 6,
+          "panelAddText": "+ Tambah Tanggungan",
+          "panelRemoveText": "Hapus Tanggungan",
+          "templateTitle": "Tanggungan #{panelIndex}: {panel.nama_tanggungan} ({panel.hubungan})",
+          "templateElements": [
+            {
+              "type": "text",
+              "name": "nama_tanggungan",
+              "title": "Nama Lengkap Tanggungan",
+              "isRequired": true
+            },
+            {
+              "type": "dropdown",
+              "name": "hubungan",
+              "title": "Hubungan Keluarga",
+              "isRequired": true,
+              "startWithNewLine": false,
+              "choices": [
+                {
+                  "value": "pasangan",
+                  "text": "Suami / Istri"
+                },
+                {
+                  "value": "anak",
+                  "text": "Anak"
+                },
+                {
+                  "value": "orang_tua",
+                  "text": "Orang Tua / Mertua"
+                },
+                {
+                  "value": "saudara",
+                  "text": "Saudara Kandung"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "usia_tanggungan",
+              "title": "Usia (Tahun)",
+              "inputType": "number",
+              "isRequired": true,
+              "min": 0,
+              "max": 110
+            },
+            {
+              "type": "checkbox",
+              "name": "kebutuhan_khusus_tanggungan",
+              "title": "Kebutuhan Perlindungan Tambahan (Muncul jika usia < 18 atau > 60)",
+              "startWithNewLine": false,
+              "visibleIf": "{panel.usia_tanggungan} < 18 or {panel.usia_tanggungan} > 60",
+              "choices": [
+                {
+                  "value": "asuransi_kesehatan",
+                  "text": "Asuransi Kesehatan Rawat Inap"
+                },
+                {
+                  "value": "dana_pendidikan",
+                  "text": "Tabungan Pendidikan",
+                  "visibleIf": "{panel.usia_tanggungan} < 18"
+                },
+                {
+                  "value": "perawatan_lansia",
+                  "text": "Pendampingan Medis Lansia",
+                  "visibleIf": "{panel.usia_tanggungan} > 60"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "page_kesehatan_teknologi",
+      "title": "Bagian 4: Matriks Kesehatan Kerja, Adopsi Teknologi & Validasi Akhir",
+      "elements": [
+        {
+          "type": "matrix",
+          "name": "matriks_kesehatan_kerja",
+          "title": "Evaluasi Indikator Burnout & Kesejahteraan dalam 30 Hari Terakhir",
+          "isRequired": true,
+          "isAllRowRequired": true,
+          "columns": [
+            {
+              "value": 1,
+              "text": "1 - Tidak Pernah"
+            },
+            {
+              "value": 2,
+              "text": "2 - Jarang"
+            },
+            {
+              "value": 3,
+              "text": "3 - Kadang-kadang"
+            },
+            {
+              "value": 4,
+              "text": "4 - Sering"
+            },
+            {
+              "value": 5,
+              "text": "5 - Selalu"
+            }
+          ],
+          "rows": [
+            {
+              "value": "kelelahan_fisik",
+              "text": "Merasa kelelahan fisik ekstrem setelah beraktivitas"
+            },
+            {
+              "value": "stres_deadline",
+              "text": "Mengalami tekanan mental akibat tenggat waktu"
+            },
+            {
+              "value": "gangguan_tidur",
+              "text": "Kesulitan tidur nyenyak memikirkan pekerjaan/finansial"
+            },
+            {
+              "value": "kehilangan_motivasi",
+              "text": "Kehilangan antusiasme terhadap target harian"
+            }
+          ]
+        },
+        {
+          "type": "html",
+          "name": "peringatan_darurat_holistik",
+          "visible": false,
+          "html": "<div style='padding:16px; background:#fef2f2; border:2px solid #dc2626; color:#991b1b; border-radius:6px;'><strong>PERINGATAN INTERVENSI GANDA:</strong> Sistem mendeteksi Anda berada pada zona <b>Risiko Finansial Kritis ({var_skor_risiko_finansial} poin)</b> sekaligus mengalami <b>Indikasi Burnout Tinggi (Rata-rata {var_skor_burnout}/5)</b>. Kami sangat menyarankan konsultasi perencana keuangan dan konselor profesional.</div>"
+        },
+        {
+          "type": "checkbox",
+          "name": "tools_digital_harian",
+          "title": "Pilih ekosistem aplikasi digital yang rutin Anda gunakan (Pilih minimal 2, maksimal 4)",
+          "isRequired": true,
+          "colCount": 3,
+          "showSelectAllItem": false,
+          "showNoneItem": true,
+          "noneText": "Tidak menggunakan satu pun di atas",
+          "validators": [
+            {
+              "type": "answercount",
+              "minCount": 1,
+              "maxCount": 4,
+              "text": "Pilih maksimal 4 ekosistem aplikasi."
+            }
+          ],
+          "choices": [
+            {
+              "value": "erp_sap",
+              "text": "ERP / SAP / Oracle"
+            },
+            {
+              "value": "crm_salesforce",
+              "text": "CRM (Salesforce / HubSpot)"
+            },
+            {
+              "value": "bi_analytics",
+              "text": "BI Tools (PowerBI / Tableau)"
+            },
+            {
+              "value": "ai_llm",
+              "text": "Generative AI / LLM Assistants"
+            },
+            {
+              "value": "cloud_workspace",
+              "text": "Cloud Workspace (M365 / Google)"
+            },
+            {
+              "value": "project_mgmt",
+              "text": "Project Mgmt (Jira / Asana)"
+            }
+          ]
+        },
+        {
+          "type": "ranking",
+          "name": "prioritas_tools_digital",
+          "title": "Urutkan prioritas aplikasi yang Anda pilih di atas dari yang PALING KRUSIAL (Otomatis terisi dari pilihan Anda sebelumnya)",
+          "visibleIf": "{tools_digital_harian.length} >= 2 and {tools_digital_harian} notcontains 'none'",
+          "isRequired": true,
+          "choicesFromQuestion": "tools_digital_harian",
+          "choicesFromQuestionMode": "selected"
+        },
+        {
+          "type": "matrixdynamic",
+          "name": "audit_lisensi_software",
+          "title": "Audit Penggunaan & Kepuasan Software Terpilih (Baris diambil otomatis dari pilihan Anda)",
+          "visibleIf": "{tools_digital_harian.length} >= 1 and {tools_digital_harian} notcontains 'none'",
+          "allowAddRows": false,
+          "allowRemoveRows": false,
+          "rowsVisibleIf": "{tools_digital_harian} contains {item}",
+          "columns": [
+            {
+              "name": "nama_software",
+              "title": "Nama Aplikasi",
+              "cellType": "dropdown",
+              "readOnly": true,
+              "choicesFromQuestion": "tools_digital_harian",
+              "choicesFromQuestionMode": "selected"
+            },
+            {
+              "name": "durasi_jam_harian",
+              "title": "Jam Pakai / Hari",
+              "cellType": "text",
+              "inputType": "number",
+              "isRequired": true,
+              "min": 0.5,
+              "max": 24
+            },
+            {
+              "name": "tingkat_kepuasan",
+              "title": "Rating Kepuasan",
+              "cellType": "rating",
+              "rateMin": 1,
+              "rateMax": 5,
+              "isRequired": true
+            },
+            {
+              "name": "alasan_tidak_puas",
+              "title": "Alasan Ketidakpuasan (Wajib jika rating <= 2)",
+              "cellType": "text",
+              "enableIf": "{row.tingkat_kepuasan} <= 2",
+              "requiredIf": "{row.tingkat_kepuasan} <= 2"
+            }
+          ]
+        },
+        {
+          "type": "signaturepad",
+          "name": "tanda_tangan_validasi",
+          "title": "Tanda Tangan Digital sebagai Pengesahan Data Survei oleh {nama_panggilan}",
+          "isRequired": true,
+          "signatureWidth": 450,
+          "signatureHeight": 180,
+          "penColor": "#1e3a8a"
+        }
+      ]
+    }
+  ],
+  "completedHtml": "<div style='padding:24px; text-align:center;'><h2>Terima Kasih, {nama_panggilan}!</h2><p>Seluruh skema evaluasi untuk kode undangan <b>{kode_referensi_undangan}</b> telah direkam.</p><p><b>Ringkasan Profil Anda:</b> Usia {var_umur} tahun | Status Finansial: <b>{var_kategori_risiko}</b> | Jumlah Tanggungan: <b>{var_jumlah_tanggungan} orang</b> | Indeks Burnout: <b>{var_skor_burnout}/5</b>.</p></div>",
+  "completedHtmlOnCondition": [
+    {
+      "expression": "{persetujuan_etika} = false or {var_umur} < 17",
+      "html": "<div style='padding:24px; text-align:center; color:#b91c1c;'><h2>Sesi Dihentikan Otomatis (Early Termination)</h2><p>Maaf, Anda tidak memenuhi kriteria minimum usia (17 tahun) atau tidak menyetujui persyaratan etika survei.</p></div>"
+    }
+  ]
+}
