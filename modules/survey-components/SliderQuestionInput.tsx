@@ -10,6 +10,7 @@ interface SliderQuestionInputProps {
   value: number | undefined;
   onChange: (value: number) => void;
   disabled?: boolean;
+  primaryColor?: string;
 }
 
 export const SliderQuestionInput: React.FC<SliderQuestionInputProps> = ({
@@ -17,6 +18,7 @@ export const SliderQuestionInput: React.FC<SliderQuestionInputProps> = ({
   value,
   onChange,
   disabled = false,
+  primaryColor = '#e86f32',
 }) => {
   const {
     min = 0,
@@ -50,7 +52,14 @@ export const SliderQuestionInput: React.FC<SliderQuestionInputProps> = ({
       {/* Current Value Display Badge */}
       <div className="flex items-center justify-between">
         <span className="text-xs text-zinc-500 dark:text-zinc-400">Nilai Terpilih:</span>
-        <div className="px-3 py-1 rounded-lg bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] font-bold font-mono text-sm border border-[#f7d3c2] dark:border-[#e86f32]/30 shadow-xs">
+        <div
+          style={{
+            backgroundColor: `${primaryColor}18`,
+            color: primaryColor,
+            borderColor: `${primaryColor}38`,
+          }}
+          className="px-3 py-1 rounded-lg font-bold font-mono text-sm border shadow-xs"
+        >
           {prefix}
           {currentValue}
           {suffix}
@@ -79,10 +88,11 @@ export const SliderQuestionInput: React.FC<SliderQuestionInputProps> = ({
             value={currentValue}
             disabled={disabled}
             onChange={(e) => onChange(Number(e.target.value))}
-            className="w-full h-2 bg-zinc-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-[#e86f32] focus:outline-none"
             style={{
-              background: `linear-gradient(to right, rgb(232, 111, 50) ${percentage}%, rgb(228, 228, 231) ${percentage}%)`,
+              accentColor: primaryColor,
+              background: `linear-gradient(to right, ${primaryColor} ${percentage}%, rgb(228, 228, 231) ${percentage}%)`,
             }}
+            className="w-full h-2 rounded-lg appearance-none cursor-pointer focus:outline-none"
           />
         </div>
 

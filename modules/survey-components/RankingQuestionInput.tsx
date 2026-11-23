@@ -26,6 +26,7 @@ interface RankingQuestionInputProps {
   value: string[] | undefined;
   onChange: (value: string[]) => void;
   disabled?: boolean;
+  primaryColor?: string;
 }
 
 export const RankingQuestionInput: React.FC<RankingQuestionInputProps> = ({
@@ -33,6 +34,7 @@ export const RankingQuestionInput: React.FC<RankingQuestionInputProps> = ({
   value,
   onChange,
   disabled = false,
+  primaryColor = '#e86f32',
 }) => {
   const { choices, randomizeChoices } = element;
 
@@ -128,6 +130,7 @@ export const RankingQuestionInput: React.FC<RankingQuestionInputProps> = ({
                 rank={index + 1}
                 total={orderedItems.length}
                 disabled={disabled}
+                primaryColor={primaryColor}
                 onMoveUp={() => handleMove(index, 'up')}
                 onMoveDown={() => handleMove(index, 'down')}
               />
@@ -144,6 +147,7 @@ interface RankedSortableCardProps {
   rank: number;
   total: number;
   disabled: boolean;
+  primaryColor?: string;
   onMoveUp: () => void;
   onMoveDown: () => void;
 }
@@ -153,6 +157,7 @@ const RankedSortableCard: React.FC<RankedSortableCardProps> = ({
   rank,
   total,
   disabled,
+  primaryColor = '#e86f32',
   onMoveUp,
   onMoveDown,
 }) => {
@@ -176,7 +181,7 @@ const RankedSortableCard: React.FC<RankedSortableCardProps> = ({
       return 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-300 dark:border-amber-800';
     }
     if (r === 2) {
-      return 'bg-[#fcf4f2] text-[#e86f32] dark:bg-[#e86f32]/20 border-[#f7d3c2] dark:border-[#e86f32]/40';
+      return '';
     }
     if (r === 3) {
       return 'bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300 border-teal-300 dark:border-teal-800';
@@ -187,10 +192,13 @@ const RankedSortableCard: React.FC<RankedSortableCardProps> = ({
   return (
     <div
       ref={setNodeRef}
-      style={style}
+      style={{
+        ...style,
+        borderColor: isDragging ? primaryColor : undefined,
+      }}
       className={`flex items-center justify-between p-3 rounded-xl border bg-white dark:bg-zinc-900 transition-all ${
         isDragging
-          ? 'opacity-40 border-dashed border-[#e86f32] z-50 shadow-xl'
+          ? 'opacity-40 border-dashed z-50 shadow-xl'
           : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 shadow-xs'
       }`}
     >
@@ -209,6 +217,7 @@ const RankedSortableCard: React.FC<RankedSortableCardProps> = ({
 
         {/* Rank Number Badge */}
         <span
+          style={rank === 2 ? { backgroundColor: `${primaryColor}18`, color: primaryColor, borderColor: `${primaryColor}40` } : undefined}
           className={`text-xs font-bold font-mono px-2 py-0.5 rounded-md border flex items-center justify-center shrink-0 min-w-8 ${getBadgeStyle(
             rank
           )}`}
@@ -229,7 +238,7 @@ const RankedSortableCard: React.FC<RankedSortableCardProps> = ({
             type="button"
             disabled={rank === 1}
             onClick={onMoveUp}
-            className="p-1 rounded text-zinc-400 hover:text-[#e86f32] hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-20 disabled:hover:text-zinc-400 transition-colors"
+            className="p-1 rounded text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-20 transition-colors"
             title="Pindah ke atas"
           >
             <ChevronUp className="w-4 h-4" />
@@ -238,7 +247,7 @@ const RankedSortableCard: React.FC<RankedSortableCardProps> = ({
             type="button"
             disabled={rank === total}
             onClick={onMoveDown}
-            className="p-1 rounded text-zinc-400 hover:text-[#e86f32] hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-20 disabled:hover:text-zinc-400 transition-colors"
+            className="p-1 rounded text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-20 transition-colors"
             title="Pindah ke bawah"
           >
             <ChevronDown className="w-4 h-4" />

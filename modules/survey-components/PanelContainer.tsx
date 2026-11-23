@@ -8,9 +8,14 @@ import { PanelElement } from '@/types/survey';
 interface PanelContainerProps {
   element: PanelElement;
   children: React.ReactNode;
+  primaryColor?: string;
 }
 
-export const PanelContainer: React.FC<PanelContainerProps> = ({ element, children }) => {
+export const PanelContainer: React.FC<PanelContainerProps> = ({
+  element,
+  children,
+  primaryColor = '#e86f32',
+}) => {
   const { title, description, allowCollapse = true, isCollapsed = false } = element;
   const [collapsed, setCollapsed] = useState(isCollapsed);
 
@@ -23,7 +28,13 @@ export const PanelContainer: React.FC<PanelContainerProps> = ({ element, childre
         onClick={() => allowCollapse && setCollapsed((prev) => !prev)}
       >
         <div className="flex items-start gap-2.5">
-          <div className="p-1.5 rounded-lg bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] mt-0.5">
+          <div
+            style={{
+              backgroundColor: `${primaryColor}18`,
+              color: primaryColor,
+            }}
+            className="p-1.5 rounded-lg mt-0.5"
+          >
             <FolderArchive className="w-4 h-4" />
           </div>
           <div>

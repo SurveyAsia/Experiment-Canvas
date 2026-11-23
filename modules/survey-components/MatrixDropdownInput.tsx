@@ -12,6 +12,7 @@ interface MatrixDropdownInputProps {
   value: MatrixDropdownValue;
   onChange: (value: Record<string, Record<string, MatrixDropdownCellValue>>) => void;
   disabled?: boolean;
+  primaryColor?: string;
 }
 
 export const MatrixDropdownInput: React.FC<MatrixDropdownInputProps> = ({
@@ -19,6 +20,7 @@ export const MatrixDropdownInput: React.FC<MatrixDropdownInputProps> = ({
   value = {},
   onChange,
   disabled = false,
+  primaryColor = '#e86f32',
 }) => {
   const { rows, columns } = element;
   const currentVal = value || {};
@@ -61,7 +63,7 @@ export const MatrixDropdownInput: React.FC<MatrixDropdownInputProps> = ({
             return (
               <tr
                 key={row.id || row.value || `row-${rIdx}`}
-                className={`transition-colors hover:bg-[#fcf4f2]/40 dark:hover:bg-[#e86f32]/10 ${
+                className={`transition-colors hover:bg-zinc-100/50 dark:hover:bg-zinc-800/50 ${
                   isEven ? 'bg-white dark:bg-zinc-900' : 'bg-zinc-50/40 dark:bg-zinc-850/40'
                 }`}
               >
@@ -74,6 +76,7 @@ export const MatrixDropdownInput: React.FC<MatrixDropdownInputProps> = ({
                       column={col}
                       value={rowValues[col.name]}
                       disabled={disabled}
+                      primaryColor={primaryColor}
                       onChange={(val) => handleCellChange(row.value, col.name, val)}
                     />
                   </td>
@@ -91,8 +94,9 @@ export const MatrixCellComponent: React.FC<{
   column: MatrixDropdownColumn;
   value: MatrixDropdownCellValue;
   disabled: boolean;
+  primaryColor?: string;
   onChange: (val: MatrixDropdownCellValue) => void;
-}> = ({ column, value, disabled, onChange }) => {
+}> = ({ column, value, disabled, primaryColor = '#e86f32', onChange }) => {
   const { cellType, placeholder, choices = [] } = column;
 
   switch (cellType) {
@@ -102,7 +106,7 @@ export const MatrixCellComponent: React.FC<{
           value={typeof value === 'string' ? value : ''}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full text-xs px-2.5 py-1.5 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32] disabled:opacity-50"
+          className="w-full text-xs px-2.5 py-1.5 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:border-transparent disabled:opacity-50"
         >
           <option value="">{placeholder || '-- Pilih opsi --'}</option>
           {choices.map((c) => (
@@ -121,7 +125,7 @@ export const MatrixCellComponent: React.FC<{
           disabled={disabled}
           placeholder={placeholder || '0'}
           onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
-          className="w-full text-xs px-2.5 py-1.5 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32] disabled:opacity-50"
+          className="w-full text-xs px-2.5 py-1.5 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:border-transparent disabled:opacity-50"
         />
       );
 
@@ -133,7 +137,8 @@ export const MatrixCellComponent: React.FC<{
             checked={Boolean(value)}
             disabled={disabled}
             onChange={(e) => onChange(e.target.checked)}
-            className="rounded text-[#e86f32] focus:ring-[#e86f32] accent-[#e86f32] h-4 w-4"
+            style={{ accentColor: primaryColor }}
+            className="rounded h-4 w-4"
           />
           <span className="text-xs text-zinc-600 dark:text-zinc-400">
             {placeholder || 'Ya'}
@@ -147,7 +152,7 @@ export const MatrixCellComponent: React.FC<{
           value={typeof value === 'number' || typeof value === 'string' ? value : ''}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
-          className="w-28 text-xs px-2 py-1.5 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32] disabled:opacity-50"
+          className="w-28 text-xs px-2 py-1.5 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:border-transparent disabled:opacity-50"
         >
           <option value="">-- Rating --</option>
           {[1, 2, 3, 4, 5].map((num) => (
@@ -167,7 +172,7 @@ export const MatrixCellComponent: React.FC<{
           disabled={disabled}
           placeholder={placeholder || 'Ketik jawaban...'}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full text-xs px-2.5 py-1.5 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32] disabled:opacity-50"
+          className="w-full text-xs px-2.5 py-1.5 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:border-transparent disabled:opacity-50"
         />
       );
   }

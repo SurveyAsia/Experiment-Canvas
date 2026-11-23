@@ -10,6 +10,7 @@ interface BooleanQuestionInputProps {
   value: boolean | undefined;
   onChange: (value: boolean) => void;
   disabled?: boolean;
+  primaryColor?: string;
 }
 
 export const BooleanQuestionInput: React.FC<BooleanQuestionInputProps> = ({
@@ -17,6 +18,7 @@ export const BooleanQuestionInput: React.FC<BooleanQuestionInputProps> = ({
   value,
   onChange,
   disabled = false,
+  primaryColor = '#e86f32',
 }) => {
   const { labelTrue = 'Ya', labelFalse = 'Tidak', renderAs = 'switch' } = element;
   const isChecked = Boolean(value);
@@ -66,8 +68,11 @@ export const BooleanQuestionInput: React.FC<BooleanQuestionInputProps> = ({
         aria-checked={isChecked}
         disabled={disabled}
         onClick={() => onChange(!isChecked)}
-        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#e86f32] focus:ring-offset-2 ${
-          isChecked ? 'bg-[#e86f32]' : 'bg-zinc-300 dark:bg-zinc-700'
+        style={{
+          backgroundColor: isChecked ? primaryColor : undefined,
+        }}
+        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+          !isChecked ? 'bg-zinc-300 dark:bg-zinc-700' : ''
         }`}
       >
         <span

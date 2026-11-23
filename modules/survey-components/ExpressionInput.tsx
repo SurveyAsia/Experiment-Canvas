@@ -11,6 +11,7 @@ interface ExpressionInputProps {
   answers: Record<string, unknown>;
   value?: string | number;
   onChange: (value: string | number | undefined) => void;
+  primaryColor?: string;
 }
 
 export const ExpressionInput: React.FC<ExpressionInputProps> = ({
@@ -18,6 +19,7 @@ export const ExpressionInput: React.FC<ExpressionInputProps> = ({
   answers,
   value,
   onChange,
+  primaryColor = '#e86f32',
 }) => {
   const {
     expression,
@@ -88,8 +90,15 @@ export const ExpressionInput: React.FC<ExpressionInputProps> = ({
   if (displayStyle === 'badge') {
     return (
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] border border-[#f7d3c2] dark:border-[#e86f32]/30 font-mono font-semibold text-sm">
-          <Calculator className="w-3.5 h-3.5 text-[#e86f32]" />
+        <span
+          style={{
+            backgroundColor: `${primaryColor}18`,
+            color: primaryColor,
+            borderColor: `${primaryColor}38`,
+          }}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-mono font-semibold text-sm"
+        >
+          <Calculator className="w-3.5 h-3.5" style={{ color: primaryColor }} />
           <span>{formattedDisplay}</span>
         </span>
       </div>
@@ -98,7 +107,7 @@ export const ExpressionInput: React.FC<ExpressionInputProps> = ({
 
   return (
     <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/75 dark:bg-zinc-850/50 text-zinc-800 dark:text-zinc-100">
-      <Calculator className="w-4 h-4 text-[#e86f32] shrink-0" />
+      <Calculator className="w-4 h-4 shrink-0" style={{ color: primaryColor }} />
       <span className="font-semibold text-sm font-mono tracking-tight">{formattedDisplay}</span>
     </div>
   );

@@ -12,6 +12,7 @@ interface TagboxQuestionInputProps {
   onChange: (value: string[]) => void;
   disabled?: boolean;
   evalContext?: Record<string, unknown>;
+  primaryColor?: string;
 }
 
 export const TagboxQuestionInput: React.FC<TagboxQuestionInputProps> = ({
@@ -20,6 +21,7 @@ export const TagboxQuestionInput: React.FC<TagboxQuestionInputProps> = ({
   onChange,
   disabled = false,
   evalContext,
+  primaryColor = '#e86f32',
 }) => {
   const { choices, placeholder = 'Pilih beberapa opsi...', maxSelectedChoices } = element;
   const [isOpen, setIsOpen] = useState(false);
@@ -66,10 +68,12 @@ export const TagboxQuestionInput: React.FC<TagboxQuestionInputProps> = ({
       {/* Input / Tags display area */}
       <div
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
+        style={{
+          borderColor: isOpen ? primaryColor : undefined,
+          boxShadow: isOpen ? `0 0 0 2px ${primaryColor}25` : undefined,
+        }}
         className={`min-h-10 w-full p-1.5 border rounded-xl flex items-center justify-between gap-2 bg-white dark:bg-zinc-800 transition-all cursor-pointer ${
-          isOpen
-            ? 'border-[#e86f32] ring-2 ring-[#e86f32]/20'
-            : 'border-zinc-300 dark:border-zinc-700 hover:border-zinc-400'
+          !isOpen ? 'border-zinc-300 dark:border-zinc-700 hover:border-zinc-400' : ''
         } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
       >
         <div className="flex-1 flex flex-wrap items-center gap-1.5 min-w-0">
@@ -82,14 +86,20 @@ export const TagboxQuestionInput: React.FC<TagboxQuestionInputProps> = ({
               return (
                 <span
                   key={val}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] border border-[#f7d3c2] dark:border-[#e86f32]/30 text-xs font-medium"
+                  style={{
+                    backgroundColor: `${primaryColor}18`,
+                    color: primaryColor,
+                    borderColor: `${primaryColor}38`,
+                  }}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-xs font-medium"
                 >
                   <span className="max-w-[150px] truncate">{label}</span>
                   {!disabled && (
                     <button
                       type="button"
                       onClick={(e) => handleRemoveTag(val, e)}
-                      className="p-0.5 rounded hover:bg-[#f7d3c2]/40 text-[#e86f32] hover:text-[#d35e23] transition-colors"
+                      style={{ color: primaryColor }}
+                      className="p-0.5 rounded hover:opacity-80 transition-opacity"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -100,7 +110,7 @@ export const TagboxQuestionInput: React.FC<TagboxQuestionInputProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-1 text-zinc-400 pr-1 shrink-0">
+        <div className="flex items-center gap-1.5 text-zinc-400 pr-2.5 shrink-0">
           {selectedValues.length > 0 && !disabled && (
             <button
               type="button"
@@ -115,8 +125,9 @@ export const TagboxQuestionInput: React.FC<TagboxQuestionInputProps> = ({
             </button>
           )}
           <ChevronDown
+            style={{ color: isOpen ? primaryColor : undefined }}
             className={`w-4 h-4 transition-transform duration-200 ${
-              isOpen ? 'rotate-180 text-[#e86f32]' : ''
+              isOpen ? 'rotate-180' : ''
             }`}
           />
         </div>
@@ -156,16 +167,20 @@ export const TagboxQuestionInput: React.FC<TagboxQuestionInputProps> = ({
                   <div
                     key={choice.id || choice.value}
                     onClick={() => !isOptionDisabled && handleToggleOption(choice.value)}
+                    style={{
+                      backgroundColor: isSelected ? `${primaryColor}18` : undefined,
+                      color: isSelected ? primaryColor : undefined,
+                    }}
                     className={`flex items-center justify-between p-2 rounded-lg text-xs cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] font-medium'
+                        ? 'font-medium'
                         : isOptionDisabled
                         ? 'opacity-40 cursor-not-allowed text-zinc-400'
                         : 'hover:bg-zinc-100 dark:hover:bg-zinc-800/60 text-zinc-700 dark:text-zinc-300'
                     }`}
                   >
                     <span>{choice.label}</span>
-                    {isSelected && <Check className="w-4 h-4 text-[#e86f32]" />}
+                    {isSelected && <Check className="w-4 h-4" style={{ color: primaryColor }} />}
                   </div>
                 );
               })

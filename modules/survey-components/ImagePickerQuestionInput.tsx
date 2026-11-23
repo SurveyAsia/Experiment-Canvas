@@ -14,6 +14,7 @@ interface ImagePickerQuestionInputProps {
   onChange: (value: ImagePickerValue) => void;
   disabled?: boolean;
   evalContext?: Record<string, unknown>;
+  primaryColor?: string;
 }
 
 export const ImagePickerQuestionInput: React.FC<ImagePickerQuestionInputProps> = ({
@@ -22,6 +23,7 @@ export const ImagePickerQuestionInput: React.FC<ImagePickerQuestionInputProps> =
   onChange,
   disabled = false,
   evalContext,
+  primaryColor = '#e86f32',
 }) => {
   const { choices, multiSelect = false, colCount = 3 } = element;
 
@@ -65,12 +67,17 @@ export const ImagePickerQuestionInput: React.FC<ImagePickerQuestionInputProps> =
           <div
             key={choice.id || choice.value || `img-${cIdx}`}
             onClick={() => !isItemDisabled && handleSelect(choice.value)}
+            style={{
+              borderColor: isSelected ? primaryColor : undefined,
+              boxShadow: isSelected ? `0 0 0 2px ${primaryColor}25` : undefined,
+              backgroundColor: isSelected ? `${primaryColor}10` : undefined,
+            }}
             className={`group relative rounded-xl border overflow-hidden transition-all duration-150 ${
               isItemDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
             } ${
-              isSelected
-                ? 'border-[#e86f32] ring-2 ring-[#e86f32]/20 shadow-md bg-[#fcf4f2]/40 dark:bg-[#e86f32]/10'
-                : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xs'
+              !isSelected
+                ? 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900 shadow-xs'
+                : 'shadow-md'
             }`}
           >
             {/* Image Container */}
@@ -87,7 +94,13 @@ export const ImagePickerQuestionInput: React.FC<ImagePickerQuestionInputProps> =
               {/* Selection Badge Indicator Overlay */}
               <div className="absolute top-2.5 right-2.5 p-1 rounded-full bg-white/90 dark:bg-zinc-900/90 shadow-sm backdrop-blur-xs">
                 {isSelected ? (
-                  <CheckCircle2 className="w-5 h-5 text-[#e86f32] fill-[#fcf4f2] dark:fill-[#e86f32]/20" />
+                  <CheckCircle2
+                    className="w-5 h-5"
+                    style={{
+                      color: primaryColor,
+                      fill: `${primaryColor}25`,
+                    }}
+                  />
                 ) : (
                   <Circle className="w-5 h-5 text-zinc-300 dark:text-zinc-600" />
                 )}
@@ -97,10 +110,9 @@ export const ImagePickerQuestionInput: React.FC<ImagePickerQuestionInputProps> =
             {/* Label Caption */}
             <div className="p-3 border-t border-zinc-100 dark:border-zinc-800/80">
               <span
+                style={{ color: isSelected ? primaryColor : undefined }}
                 className={`text-xs font-semibold block truncate ${
-                  isSelected
-                    ? 'text-[#e86f32]'
-                    : 'text-zinc-800 dark:text-zinc-200'
+                  !isSelected ? 'text-zinc-800 dark:text-zinc-200' : ''
                 }`}
               >
                 {choice.text}

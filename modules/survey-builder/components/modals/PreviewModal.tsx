@@ -1,26 +1,32 @@
 // modules/survey-builder/components/modals/PreviewModal.tsx
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   X,
   ChevronLeft,
   ChevronRight,
-  Send,
+  ChevronDown,
   Star,
   RotateCcw,
+  Check,
   CheckCircle2,
   AlertCircle,
-  Lock,
   GitBranch,
   ExternalLink,
   Code,
+  Monitor,
+  Tablet,
+  Smartphone,
 } from 'lucide-react';
 import { useBuilderStore } from '@/modules/survey-builder/store/useBuilderStore';
+import { groupElementsByRows } from '@/lib/survey/layoutGrouping';
+import { applyMask, getCleanValue } from '@/lib/survey/inputMasking';
 import {
   SurveySchema,
   SurveyElement,
   SurveyPage,
+  TextQuestionElement,
   ChoiceQuestionElement,
   RatingQuestionElement,
   RegionQuestionElement,
@@ -93,6 +99,12 @@ import {
   PanelDynamicInput,
   PanelDynamicValue,
 } from '@/modules/survey-components/PanelDynamicInput';
+import {
+  getBorderRadiusClass,
+  getButtonRadiusClass,
+  getFontFamilyStyle,
+  applyThemeToHtml,
+} from '@/modules/survey-builder/utils/themeStyles';
 
 interface PreviewModalProps {
   isOpen: boolean;
@@ -298,7 +310,7 @@ function cleanInvisibleAnswers(
 }
 
 export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) => {
-  const { survey } = useBuilderStore();
+  const { survey, setNavigationMode } = useBuilderStore();
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const [pageHistory, setPageHistory] = useState<number[]>([]);
   const [answers, setAnswers] = useState<Record<string, AnswerValue>>({});
@@ -306,8 +318,30 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
   const [completedByBranch, setCompletedByBranch] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [showPayloadJson, setShowPayloadJson] = useState(false);
+  const [deviceMode, setDeviceMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const primaryColor = survey.theme?.primaryColor || '#e86f32';
+  const headerView = survey.theme?.headerView || 'card';
+  const radiusClass = getBorderRadiusClass(survey.theme?.borderRadius);
+  const buttonRadiusClass = getButtonRadiusClass(survey.theme?.borderRadius);
+  const fontFamilyStyle = getFontFamilyStyle(survey.theme?.fontFamily);
+
+  const totalPages = survey.pages.length;
+  const isWizard = survey.navigationMode === 'wizard';
+  const safePageIndex = Math.min(currentPageIndex, Math.max(0, totalPages - 1));
+  const currentPage = survey.pages[safePageIndex] || survey.pages[0];
+  const allSurveyElements = useMemo(() => survey.pages.flatMap((p) => p.elements), [survey.pages]);
+
+  // Reset errors & status when modal is opened
+  useEffect(() => {
+    if (isOpen) {
+      setSubmitted(false);
+      setCompletedByBranch(false);
+      setErrors({});
+    }
+  }, [isOpen]);
 
   // Evaluate global calculated values (SurveyJS Standard)
   const calculatedMap = useMemo(() => {
@@ -344,14 +378,21 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
       }
     }
   }
-  const renderedCompletedHtml = thankYouHtml
-    ? interpolateText(thankYouHtml, combinedAnswers as Record<string, unknown>, survey)
-    : null;
 
-  const isWizard = survey.navigationMode === 'wizard';
-  const totalPages = survey.pages.length;
-  const currentPage = survey.pages[currentPageIndex] || survey.pages[0];
-  const allSurveyElements = survey.pages.flatMap((p) => p.elements);
+  const defaultThankYouHtml = `<div style="text-align: center; padding: 32px 16px;">
+  <div style="width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%; background: #fcf4f2; color: #e86f32; border: 1px solid #f7d3c2; display: flex; align-items: center; justify-content: center;">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+  </div>
+  <h2 style="font-size: 22px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">Terima Kasih!</h2>
+  <p style="font-size: 14px; color: #64748b;">Tanggapan survei Anda telah berhasil kami simpan.</p>
+</div>`;
+
+  const activeCompletedHtml = thankYouHtml || survey.completedHtml || defaultThankYouHtml;
+  const renderedCompletedHtml = interpolateText(
+    activeCompletedHtml,
+    combinedAnswers as Record<string, unknown>,
+    survey
+  );
 
   const handleAnswerChange = useCallback(
     (name: string, value: AnswerValue) => {
@@ -415,9 +456,10 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
               }
             }
             if (targetPageIndex !== -1) {
-              if (isWizard && targetPageIndex !== currentPageIndex) {
-                setPageHistory((prev) => [...prev, currentPageIndex]);
+              if (isWizard && targetPageIndex !== safePageIndex) {
+                setPageHistory((prev) => [...prev, safePageIndex]);
                 setCurrentPageIndex(targetPageIndex);
+                contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
               }
               if (targetQuestionId) {
                 setTimeout(() => {
@@ -436,7 +478,7 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
         return updated;
       });
     },
-    [survey, isWizard, currentPageIndex]
+    [survey, isWizard, safePageIndex]
   );
 
   const handleReset = () => {
@@ -446,6 +488,15 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
     setPageHistory([]);
     setCompletedByBranch(false);
     setSubmitted(false);
+    contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleModeChange = (mode: 'scroll' | 'wizard') => {
+    setNavigationMode(mode);
+    setCurrentPageIndex(0);
+    setPageHistory([]);
+    setErrors({});
+    contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const validateElements = (elements: SurveyElement[]): boolean => {
@@ -480,7 +531,7 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
 
   const handleNextPage = () => {
     if (!currentPage) return;
-    if (!validateElements(currentPage.elements)) return;
+    setErrors({});
 
     // Check Page Branching Rules (Skip Logic)
     if (currentPage.branchRules && currentPage.branchRules.length > 0) {
@@ -505,8 +556,9 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
                 : true;
 
               if (isTargetVisible) {
-                setPageHistory((prev) => [...prev, currentPageIndex]);
+                setPageHistory((prev) => [...prev, safePageIndex]);
                 setCurrentPageIndex(targetIndex);
+                contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
               }
             }
@@ -525,8 +577,9 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
               }
             }
             if (targetPageIndex !== -1) {
-              setPageHistory((prev) => [...prev, currentPageIndex]);
+              setPageHistory((prev) => [...prev, safePageIndex]);
               setCurrentPageIndex(targetPageIndex);
+              contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
               if (targetQuestionId) {
                 setTimeout(() => {
                   const domEl = document.getElementById(`runner-q-${targetQuestionId}`);
@@ -544,25 +597,19 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
       }
     }
 
-    // Normal progression: find next visible page
-    let nextIndex = currentPageIndex + 1;
-    while (
-      nextIndex < totalPages &&
-      survey.pages[nextIndex].visibleIf &&
-      !evaluateExpression(survey.pages[nextIndex].visibleIf, combinedAnswers as Record<string, unknown>)
-    ) {
-      nextIndex++;
-    }
-
+    // Normal progression: in preview mode, advance sequentially so all pages can be tested
+    let nextIndex = safePageIndex + 1;
     if (nextIndex < totalPages) {
-      setPageHistory((prev) => [...prev, currentPageIndex]);
+      setPageHistory((prev) => [...prev, safePageIndex]);
       setCurrentPageIndex(nextIndex);
+      contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setSubmitted(true);
     }
   };
 
   const handlePrevPage = () => {
+    setErrors({});
     if (pageHistory.length > 0) {
       const prevIndex = pageHistory[pageHistory.length - 1];
       setPageHistory((prev) => prev.slice(0, -1));
@@ -570,66 +617,154 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
     } else {
       setCurrentPageIndex((prev) => Math.max(0, prev - 1));
     }
+    contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSubmit = () => {
-    const elementsToValidate = isWizard
-      ? currentPage?.elements || []
-      : allSurveyElements;
-
-    if (validateElements(elementsToValidate)) {
-      setSubmitted(true);
-    }
+    // In Preview Mode, reviewers can submit even without answering required questions to freely test the final thank you screen
+    setErrors({});
+    setSubmitted(true);
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 select-none">
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <>
+      <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 select-none survey-preview-scope">
+      {/* Dynamic Focus & Accent Styling for All Inputs in Preview */}
+      <style>{`
+        .survey-preview-scope input:focus,
+        .survey-preview-scope textarea:focus,
+        .survey-preview-scope select:focus {
+          border-color: ${primaryColor} !important;
+          box-shadow: 0 0 0 2px ${primaryColor}35 !important;
+          outline: none !important;
+          caret-color: ${primaryColor} !important;
+        }
+        .survey-preview-scope input[type="radio"],
+        .survey-preview-scope input[type="checkbox"],
+        .survey-preview-scope input[type="range"] {
+          accent-color: ${primaryColor} !important;
+        }
+      `}</style>
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50/70 dark:bg-zinc-800/40">
-          <div>
+        <div className="px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-white dark:bg-zinc-900 gap-2 flex-wrap sm:flex-nowrap">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
-                Mode Preview Responden
-              </span>
-              <span className="text-xs text-zinc-400">
-                ({isWizard ? 'Multi-page Wizard' : 'Single Page Scroll'})
-              </span>
-              <span
-                className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/50 hidden sm:inline-block"
-                title="Jawaban pada pertanyaan yang disembunyikan otomatis dihapus dari state jawaban (Standar SurveyJS)"
-              >
-                clearInvisibleValues: On
+              <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
+                Pratinjau Kuesioner
+              </h3>
+              <span className="text-xs text-zinc-400 dark:text-zinc-500 whitespace-nowrap hidden sm:inline">
+                • {totalPages} Halaman
               </span>
             </div>
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
-              {survey.title}
-            </h3>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate max-w-xs sm:max-w-md mt-0.5">
+              {survey.title || 'Tanpa Judul Survei'}
+            </p>
           </div>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={handleReset}
-              title="Reset Jawaban"
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+
+          {/* Device Viewport Selector Dropdown */}
+          <div className="relative shrink-0">
+            <select
+              value={deviceMode}
+              onChange={(e) => setDeviceMode(e.target.value as 'desktop' | 'tablet' | 'mobile')}
+              className="h-8 w-[125px] pl-3.5 pr-8.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-zinc-300 dark:focus:ring-zinc-700 cursor-pointer appearance-none shadow-2xs transition-colors"
             >
-              <RotateCcw className="w-4 h-4" />
+              <option value="desktop">Desktop</option>
+              <option value="tablet">Tablet</option>
+              <option value="mobile">HP</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+
+          {/* Mode Switcher: Satu Halaman vs Multi Halaman */}
+          <div className="flex items-center h-8 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5 bg-transparent text-xs font-medium whitespace-nowrap shrink-0 gap-0.5">
+            <button
+              type="button"
+              onClick={() => handleModeChange('scroll')}
+              style={{
+                borderColor: survey.navigationMode === 'scroll' ? `${primaryColor}80` : 'transparent',
+                backgroundColor: survey.navigationMode === 'scroll' ? `${primaryColor}15` : 'transparent',
+                color: survey.navigationMode === 'scroll' ? primaryColor : undefined,
+              }}
+              className={`h-full px-2 rounded-md border transition-all cursor-pointer flex items-center justify-center font-semibold ${
+                survey.navigationMode !== 'scroll'
+                  ? 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  : ''
+              }`}
+            >
+              <span>Satu Halaman</span>
             </button>
             <button
+              type="button"
+              onClick={() => handleModeChange('wizard')}
+              style={{
+                borderColor: survey.navigationMode === 'wizard' ? `${primaryColor}80` : 'transparent',
+                backgroundColor: survey.navigationMode === 'wizard' ? `${primaryColor}15` : 'transparent',
+                color: survey.navigationMode === 'wizard' ? primaryColor : undefined,
+              }}
+              className={`h-full px-2 rounded-md border transition-all cursor-pointer flex items-center justify-center font-semibold ${
+                survey.navigationMode !== 'wizard'
+                  ? 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  : ''
+              }`}
+            >
+              <span>Multi Halaman</span>
+            </button>
+          </div>
+
+          {/* Action Buttons: Reset & Close */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleReset}
+              title="Reset Jawaban"
+              className="h-8 w-8 rounded-lg border border-zinc-200/80 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+              title="Tutup Pratinjau"
+              className="h-8 w-8 rounded-lg border border-zinc-200/80 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Content Body */}
+        {/* Content Body with Viewport Emulation Frame */}
         <div
-          className="flex-1 overflow-y-auto p-6"
-          style={{ fontFamily: survey.theme?.fontFamily || 'Inter' }}
+          ref={contentRef}
+          className={`flex-1 overflow-y-auto transition-colors ${
+            deviceMode === 'desktop'
+              ? 'p-6 bg-white dark:bg-zinc-900'
+              : 'p-4 sm:p-6 bg-zinc-100/90 dark:bg-zinc-950 flex justify-center items-start'
+          }`}
+          style={{ fontFamily: fontFamilyStyle }}
         >
+          <div
+            className={`transition-all duration-300 w-full flex flex-col ${
+              deviceMode === 'desktop'
+                ? 'max-w-2xl mx-auto'
+                : deviceMode === 'tablet'
+                ? 'max-w-[768px] mx-auto bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-2xl shadow-xl overflow-hidden'
+                : 'max-w-[390px] mx-auto bg-white dark:bg-zinc-900 rounded-[44px] border-[10px] border-zinc-800 dark:border-zinc-700 shadow-2xl overflow-hidden ring-1 ring-black/20'
+            }`}
+          >
+            {/* Mobile Dynamic Notch */}
+            {deviceMode === 'mobile' && (
+              <div className="w-full bg-zinc-800 dark:bg-zinc-700 py-1.5 flex justify-center shrink-0">
+                <div className="w-22 h-4 bg-zinc-900 dark:bg-zinc-800 rounded-full flex items-center justify-center">
+                  <div className="w-8 h-1 bg-zinc-700 rounded-full" />
+                </div>
+              </div>
+            )}
+
+            {/* Inner Content Area */}
+            <div className={`flex-1 ${deviceMode === 'desktop' ? '' : deviceMode === 'tablet' ? 'p-6 sm:p-8' : 'p-4'}`}>
           {submitted ? (
             <div className="py-8 space-y-6 max-w-xl mx-auto">
               {completedByBranch && (
@@ -643,17 +778,23 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
 
               {/* Thank You Page HTML Rendering */}
               {survey.showCompletedPage !== false && (
-                <div className="p-2 sm:p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-sm">
+                <div className={`p-2 sm:p-4 ${radiusClass} bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-sm`}>
                   {renderedCompletedHtml ? (
                     <div
                       dangerouslySetInnerHTML={{
-                        __html: renderedCompletedHtml,
+                        __html: applyThemeToHtml(renderedCompletedHtml, primaryColor),
                       }}
                     />
                   ) : (
                     <div className="text-center py-6 space-y-3">
-                      <div className="w-14 h-14 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                        <CheckCircle2 className="w-8 h-8" />
+                      <div
+                        className="w-14 h-14 mx-auto rounded-full flex items-center justify-center"
+                        style={{
+                          backgroundColor: `${primaryColor}18`,
+                          color: primaryColor,
+                        }}
+                      >
+                        <Check className="w-7 h-7" strokeWidth={2.8} />
                       </div>
                       <h4 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
                         Survei Berhasil Dikirim!
@@ -672,7 +813,7 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
                         target="_blank"
                         rel="noreferrer"
                         style={{ backgroundColor: primaryColor }}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-xs font-semibold shadow-xs hover:opacity-90 transition-opacity"
+                        className={`inline-flex items-center gap-2 px-5 py-2.5 ${buttonRadiusClass} text-white text-xs font-semibold shadow-xs hover:opacity-90 transition-opacity`}
                       >
                         <span>Lanjutkan ke Halaman Resmi</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -683,7 +824,7 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
               )}
 
               {/* Developer / Tester JSON Answer Payload Accordion */}
-              <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-zinc-50/50 dark:bg-zinc-850/40">
+              <div className={`border border-zinc-200 dark:border-zinc-800 ${radiusClass} overflow-hidden bg-zinc-50/50 dark:bg-zinc-850/40`}>
                 <button
                   type="button"
                   onClick={() => setShowPayloadJson(!showPayloadJson)}
@@ -705,7 +846,7 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
               <div className="text-center">
                 <button
                   onClick={handleReset}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+                  className={`px-4 py-2 text-xs font-semibold ${buttonRadiusClass} bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors`}
                 >
                   Isi Ulang Survei
                 </button>
@@ -713,13 +854,54 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
             </div>
           ) : (
             <div className="space-y-6">
+              {/* Survey Header according to headerView */}
+              {headerView === 'banner' ? (
+                <div
+                  style={{ backgroundColor: primaryColor }}
+                  className={`${radiusClass} p-5 sm:p-6 text-white shadow-xs border border-transparent`}
+                >
+                  <h1 className="text-lg sm:text-xl font-bold leading-tight text-white">
+                    {survey.title}
+                  </h1>
+                  {survey.description && (
+                    <p className="text-xs text-white/85 mt-1 leading-relaxed">
+                      {survey.description}
+                    </p>
+                  )}
+                </div>
+              ) : headerView === 'basic' ? (
+                <div className="pb-4 border-b border-zinc-200 dark:border-zinc-800">
+                  <h1 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100">
+                    {survey.title}
+                  </h1>
+                  {survey.description && (
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                      {survey.description}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className={`bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 ${radiusClass} p-5 shadow-xs`}>
+                  <h1 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100">
+                    {survey.title}
+                  </h1>
+                  {survey.description && (
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                      {survey.description}
+                    </p>
+                  )}
+                </div>
+              )}
               {/* Wizard Mode: Render current page only */}
               {isWizard && currentPage && (
-                <div className="space-y-6">
+                <div className="space-y-5">
                   {/* Page header */}
                   <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#e86f32]">
-                      Halaman {currentPageIndex + 1} dari {totalPages}
+                    <span
+                      style={{ color: primaryColor }}
+                      className="text-[11px] font-bold uppercase tracking-wider"
+                    >
+                      Halaman {safePageIndex + 1} dari {totalPages}
                     </span>
                     <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-1">
                       {interpolateText(currentPage.title, combinedAnswers as Record<string, unknown>, survey)}
@@ -731,55 +913,29 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
                     )}
                   </div>
 
-                  {/* Elements of current page */}
-                  <div className="space-y-5">
-                    {currentPage.elements.map((el, elIdx) => {
-                      const isVisible = evaluateExpression(el.visibleIf, combinedAnswers as Record<string, unknown>);
-                      if (!isVisible) return null;
+                  {/* Elements of current page grouped into responsive rows */}
+                  <div className="space-y-4">
+                    {groupElementsByRows(currentPage.elements).map((row) => {
+                      const visibleRowElements = row.elements.filter((el) =>
+                        evaluateExpression(el.visibleIf, combinedAnswers as Record<string, unknown>)
+                      );
+                      if (visibleRowElements.length === 0) return null;
 
                       return (
-                        <RunnerQuestionItem
-                          key={el.id || el.name || `el-${elIdx}`}
-                          element={el}
-                          value={answers[el.name]}
-                          answers={combinedAnswers}
-                          survey={survey}
-                          error={errors[el.name]}
-                          onAnswerChange={handleAnswerChange}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Scroll Mode: Render all visible pages with dividers */}
-              {!isWizard && (
-                <div className="space-y-8">
-                  {survey.pages.map((page, pIdx) => {
-                    const isPageVisible = page.visibleIf
-                      ? evaluateExpression(page.visibleIf, combinedAnswers as Record<string, unknown>)
-                      : true;
-                    if (!isPageVisible) return null;
-
-                    return (
-                      <div key={page.id || `page-${page.name || pIdx}`} className="space-y-5">
-                        <div className="border-b border-zinc-200 dark:border-zinc-800 pb-2">
-                          <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                            {pIdx + 1}. {interpolateText(page.title, combinedAnswers as Record<string, unknown>, survey)}
-                          </h3>
-                          {page.description && (
-                            <p className="text-xs text-zinc-500 mt-0.5">
-                              {interpolateText(page.description, combinedAnswers as Record<string, unknown>, survey)}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="space-y-5">
-                          {page.elements.map((el, elIdx) => {
-                            const isVisible = evaluateExpression(el.visibleIf, combinedAnswers as Record<string, unknown>);
-                            if (!isVisible) return null;
-
+                        <div
+                          key={row.id}
+                          className={`grid gap-3 ${
+                            deviceMode === 'mobile' || visibleRowElements.length === 1
+                              ? 'grid-cols-1'
+                              : visibleRowElements.length === 2
+                              ? 'grid-cols-1 sm:grid-cols-2'
+                              : visibleRowElements.length === 3
+                              ? 'grid-cols-1 sm:grid-cols-3'
+                              : 'grid-cols-1 sm:grid-cols-4'
+                          }`}
+                        >
+                          {visibleRowElements.map((el) => {
+                            const elIdx = currentPage.elements.findIndex((e) => e.id === el.id);
                             return (
                               <RunnerQuestionItem
                                 key={el.id || el.name || `el-${elIdx}`}
@@ -788,8 +944,79 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
                                 answers={combinedAnswers}
                                 survey={survey}
                                 error={errors[el.name]}
+                                qIndex={elIdx}
                                 onAnswerChange={handleAnswerChange}
+                                isMobile={deviceMode === 'mobile'}
                               />
+                            );
+                          })}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Scroll Mode: Render all pages with dividers */}
+              {!isWizard && (
+                <div className="space-y-8">
+                  {survey.pages.map((page, pIdx) => {
+                    return (
+                      <div key={page.id || `page-${page.name || pIdx}`} className="space-y-4">
+                        <div className="border-b border-zinc-200 dark:border-zinc-800 pb-2">
+                          <span
+                            style={{ color: primaryColor }}
+                            className="text-[10px] font-bold uppercase tracking-wider"
+                          >
+                            Halaman {pIdx + 1} dari {totalPages}
+                          </span>
+                          <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
+                            {interpolateText(page.title, combinedAnswers as Record<string, unknown>, survey)}
+                          </h3>
+                          {page.description && (
+                            <p className="text-xs text-zinc-500 mt-0.5">
+                              {interpolateText(page.description, combinedAnswers as Record<string, unknown>, survey)}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="space-y-4">
+                          {groupElementsByRows(page.elements).map((row) => {
+                            const visibleRowElements = row.elements.filter((el) =>
+                              evaluateExpression(el.visibleIf, combinedAnswers as Record<string, unknown>)
+                            );
+                            if (visibleRowElements.length === 0) return null;
+
+                            return (
+                              <div
+                                key={row.id}
+                                className={`grid gap-3 ${
+                                  deviceMode === 'mobile' || visibleRowElements.length === 1
+                                    ? 'grid-cols-1'
+                                    : visibleRowElements.length === 2
+                                    ? 'grid-cols-1 sm:grid-cols-2'
+                                    : visibleRowElements.length === 3
+                                    ? 'grid-cols-1 sm:grid-cols-3'
+                                    : 'grid-cols-1 sm:grid-cols-4'
+                                }`}
+                              >
+                                {visibleRowElements.map((el) => {
+                                  const elIdx = page.elements.findIndex((e) => e.id === el.id);
+                                  return (
+                                    <RunnerQuestionItem
+                                      key={el.id || el.name || `el-${elIdx}`}
+                                      element={el}
+                                      value={answers[el.name]}
+                                      answers={combinedAnswers}
+                                      survey={survey}
+                                      error={errors[el.name]}
+                                      qIndex={elIdx}
+                                      onAnswerChange={handleAnswerChange}
+                                      isMobile={deviceMode === 'mobile'}
+                                    />
+                                  );
+                                })}
+                              </div>
                             );
                           })}
                         </div>
@@ -810,59 +1037,82 @@ export const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, onClose }) =
               )}
             </div>
           )}
-        </div>
+            </div>
 
-        {/* Footer Navigation */}
-        {!submitted && (
-          <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900 flex items-center justify-between">
-            {isWizard ? (
-              <>
-                <button
-                  type="button"
-                  disabled={pageHistory.length === 0 && currentPageIndex === 0}
-                  onClick={handlePrevPage}
-                  className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-zinc-300 dark:border-zinc-700 disabled:opacity-40 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1 transition-colors"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
-                </button>
+            {/* Footer Navigation INSIDE Device Frame */}
+            {!submitted && (
+              <div
+                className={`border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-850/90 shrink-0 ${
+                  deviceMode === 'desktop'
+                    ? 'p-4 rounded-xl border mt-6 flex items-center justify-between'
+                    : 'px-4 py-3 flex items-center justify-between gap-2'
+                }`}
+              >
+                {isWizard ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled={pageHistory.length === 0 && safePageIndex === 0}
+                      onClick={handlePrevPage}
+                      className={`h-8 px-2.5 sm:px-3 text-xs font-semibold ${buttonRadiusClass} border border-zinc-300 dark:border-zinc-700 disabled:opacity-30 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1 transition-colors cursor-pointer shrink-0`}
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+                    </button>
 
-                {currentPageIndex < totalPages - 1 ? (
-                  <button
-                    type="button"
-                    onClick={handleNextPage}
-                    style={{ backgroundColor: primaryColor }}
-                    className="px-4 py-2 text-xs font-semibold rounded-lg text-white flex items-center gap-1 hover:opacity-90 transition-opacity shadow-xs"
-                  >
-                    Selanjutnya <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
+                    <span className="text-[11px] text-zinc-400 font-medium px-2 text-center truncate">
+                      {safePageIndex + 1} / {totalPages}
+                    </span>
+
+                    {safePageIndex < totalPages - 1 ? (
+                      <button
+                        type="button"
+                        onClick={handleNextPage}
+                        style={{ backgroundColor: primaryColor }}
+                        className={`h-8 px-3.5 text-xs font-semibold ${buttonRadiusClass} text-white flex items-center gap-1 hover:opacity-90 transition-opacity shadow-xs cursor-pointer shrink-0`}
+                      >
+                        Selanjutnya <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleSubmit}
+                        style={{ backgroundColor: primaryColor }}
+                        className={`h-8 px-4 text-xs font-semibold ${buttonRadiusClass} text-white flex items-center justify-center hover:opacity-90 transition-opacity shadow-xs cursor-pointer shrink-0`}
+                      >
+                        <span>Kirim Survei</span>
+                      </button>
+                    )}
+                  </>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={handleSubmit}
-                    style={{ backgroundColor: primaryColor }}
-                    className="px-4 py-2 text-xs font-semibold rounded-lg text-white flex items-center gap-1.5 hover:opacity-90 transition-opacity shadow-xs"
-                  >
-                    <Send className="w-3.5 h-3.5" /> Kirim Survei
-                  </button>
+                  <div className="w-full flex items-center justify-between gap-2">
+                    <span className="text-xs text-zinc-400 font-medium truncate">
+                      Semua {totalPages} halaman
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleSubmit}
+                      style={{ backgroundColor: primaryColor }}
+                      className={`h-8 px-4 text-xs font-semibold ${buttonRadiusClass} text-white flex items-center justify-center hover:opacity-90 transition-opacity shadow-xs cursor-pointer shrink-0`}
+                    >
+                      <span>Kirim Survei</span>
+                    </button>
+                  </div>
                 )}
-              </>
-            ) : (
-              <div className="w-full flex justify-end">
-                <button
-                  type="button"
-                  onClick={handleSubmit}
-                  style={{ backgroundColor: primaryColor }}
-                  className="px-5 py-2 text-xs font-semibold rounded-lg text-white flex items-center gap-1.5 hover:opacity-90 transition-opacity shadow-xs"
-                >
-                  <Send className="w-3.5 h-3.5" /> Kirim Survei
-                </button>
+              </div>
+            )}
+
+            {/* Mobile Home Bar */}
+            {deviceMode === 'mobile' && (
+              <div className="w-full py-1.5 bg-zinc-50 dark:bg-zinc-850/90 flex justify-center shrink-0">
+                <div className="w-28 h-1 bg-zinc-300 dark:bg-zinc-600 rounded-full" />
               </div>
             )}
           </div>
-        )}
+        </div>
       </div>
     </div>
-  );
+  </>
+);
 };
 
 // Sub-component: Runner Question Renderer
@@ -872,9 +1122,11 @@ const RunnerQuestionItem: React.FC<{
   answers: Record<string, AnswerValue>;
   survey?: SurveySchema;
   error?: string;
+  qIndex?: number;
   onAnswerChange: (name: string, value: AnswerValue) => void;
   onChange?: (value: AnswerValue) => void;
-}> = ({ element, value, answers, survey, error, onAnswerChange, onChange: propOnChange }) => {
+  isMobile?: boolean;
+}> = ({ element, value, answers, survey, error, qIndex, onAnswerChange, onChange: propOnChange, isMobile }) => {
   const handleChange = useCallback(
     (newVal: AnswerValue) => {
       onAnswerChange(element.name, newVal);
@@ -915,6 +1167,7 @@ const RunnerQuestionItem: React.FC<{
           survey={survey}
           onAnswerChange={onAnswerChange}
           onChange={handleChange}
+          isMobile={isMobile}
         />
       </div>
     );
@@ -930,6 +1183,7 @@ const RunnerQuestionItem: React.FC<{
         survey={survey}
         onAnswerChange={onAnswerChange}
         onChange={handleChange}
+        isMobile={isMobile}
       />
     );
   }
@@ -938,7 +1192,7 @@ const RunnerQuestionItem: React.FC<{
     <div
       id={`runner-q-${element.id}`}
       data-question-name={element.name}
-      className={`space-y-2 p-3.5 rounded-xl border transition-all ${
+      className={`space-y-2 p-3.5 ${getBorderRadiusClass(survey?.theme?.borderRadius)} border transition-all ${
         error
           ? 'border-red-400 dark:border-red-500 ring-2 ring-red-400/20 bg-red-50/10'
           : !isEnabled
@@ -947,8 +1201,11 @@ const RunnerQuestionItem: React.FC<{
       }`}
     >
       <div>
-        <label className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-baseline gap-1.5 flex-wrap">
-          <span>{displayTitle}</span>
+        <label className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-baseline gap-1.5 flex-wrap">
+          <span>
+            {typeof qIndex === 'number' ? `${qIndex + 1}. ` : ''}
+            {displayTitle}
+          </span>
           {isRequired && (
             <span
               className="text-red-500 font-bold"
@@ -958,9 +1215,8 @@ const RunnerQuestionItem: React.FC<{
             </span>
           )}
           {!isEnabled && (
-            <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-900/50">
-              <Lock className="w-2.5 h-2.5" />
-              <span>Terkunci (Read-Only)</span>
+            <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-900/50">
+              Terkunci
             </span>
           )}
         </label>
@@ -979,13 +1235,13 @@ const RunnerQuestionItem: React.FC<{
           survey={survey}
           onAnswerChange={onAnswerChange}
           onChange={handleChange}
+          isMobile={isMobile}
         />
       </div>
 
       {error && (
-        <div className="flex items-center gap-1.5 text-xs text-red-500 font-medium pt-1">
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-          <span>{error}</span>
+        <div className="text-xs text-red-500 font-medium pt-1">
+          {error}
         </div>
       )}
     </div>
@@ -1000,18 +1256,77 @@ const RunnerInputField: React.FC<{
   survey?: SurveySchema;
   onAnswerChange?: (name: string, value: AnswerValue) => void;
   onChange: (value: AnswerValue) => void;
-}> = ({ element, value, answers, survey, onAnswerChange, onChange }) => {
+  isMobile?: boolean;
+}> = ({ element, value, answers, survey, onAnswerChange, onChange, isMobile }) => {
+  const primaryColor = survey?.theme?.primaryColor || '#e86f32';
+
   switch (element.type) {
-    case 'text':
+    case 'text': {
+      const textEl = element as TextQuestionElement;
+      const maskType = textEl.maskType;
+
+      if (maskType && maskType !== 'none') {
+        const rawValue = typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+        const displayValue = applyMask(rawValue, maskType, textEl.maskPattern, textEl.currencyPrefix);
+
+        const handleMaskedChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+          const inputVal = e.target.value;
+          const masked = applyMask(inputVal, maskType, textEl.maskPattern, textEl.currencyPrefix);
+          if (textEl.saveMaskedValue) {
+            onChange(masked);
+          } else {
+            const clean = getCleanValue(masked, maskType);
+            onChange(clean);
+          }
+        };
+
+        const getMaskPlaceholder = () => {
+          if (textEl.placeholder) return textEl.placeholder;
+          if (maskType === 'currency') return `${textEl.currencyPrefix || 'Rp '}0`;
+          if (maskType === 'nik') return '320101-120595-0001 (16 Digit)';
+          if (maskType === 'phone') return '0812-3456-7890';
+          if (maskType === 'pattern') return textEl.maskPattern || 'Format Kustom';
+          return 'Tuliskan jawaban Anda...';
+        };
+
+        const getMaskBadgeLabel = () => {
+          if (maskType === 'currency') return 'Format Rupiah Otomatis';
+          if (maskType === 'nik') return 'Format NIK 16 Digit';
+          if (maskType === 'phone') return 'Format Telepon (+62)';
+          if (maskType === 'pattern') return `Format Pola (${textEl.maskPattern || ''})`;
+          return null;
+        };
+
+        return (
+          <div className="space-y-1">
+            <input
+              type="text"
+              value={displayValue}
+              onChange={handleMaskedChange}
+              placeholder={getMaskPlaceholder()}
+              style={{ '--tw-ring-color': primaryColor } as React.CSSProperties}
+              className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/40 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:border-transparent font-mono"
+            />
+            {getMaskBadgeLabel() && (
+              <div className="text-[10px] text-[#e86f32] font-medium px-1">
+                • {getMaskBadgeLabel()}
+              </div>
+            )}
+          </div>
+        );
+      }
+
       return (
         <input
-          type="text"
+          type={textEl.inputType || 'text'}
           value={typeof value === 'string' ? value : ''}
           onChange={(e) => onChange(e.target.value)}
           placeholder={element.placeholder || 'Tuliskan jawaban Anda...'}
-          className="w-full text-xs px-3 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
+          style={{ '--tw-ring-color': primaryColor } as React.CSSProperties}
+          className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/40 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:border-transparent"
         />
       );
+    }
 
     case 'textarea':
       return (
@@ -1020,7 +1335,8 @@ const RunnerInputField: React.FC<{
           value={typeof value === 'string' ? value : ''}
           onChange={(e) => onChange(e.target.value)}
           placeholder={element.placeholder || 'Tuliskan jawaban lengkap Anda...'}
-          className="w-full text-xs px-3 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
+          style={{ '--tw-ring-color': primaryColor } as React.CSSProperties}
+          className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/40 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:border-transparent"
         />
       );
 
@@ -1031,7 +1347,8 @@ const RunnerInputField: React.FC<{
           value={typeof value === 'number' ? value : ''}
           onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
           placeholder="0"
-          className="w-48 text-xs px-3 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
+          style={{ '--tw-ring-color': primaryColor } as React.CSSProperties}
+          className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/40 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:border-transparent"
         />
       );
 
@@ -1041,32 +1358,43 @@ const RunnerInputField: React.FC<{
         isChoiceVisible(choice, choiceEl.choicesVisibleIf, answers as Record<string, unknown>)
       );
       return (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {visibleChoices.map((choice) => {
             const isEnabled = isChoiceEnabled(
               choice,
               choiceEl.choicesEnableIf,
               answers as Record<string, unknown>
             );
+            const isSelected = value === choice.value;
             return (
               <label
                 key={choice.id || choice.value}
-                className={`flex items-center gap-2.5 text-xs ${
-                  isEnabled
-                    ? 'text-zinc-800 dark:text-zinc-200 cursor-pointer'
-                    : 'text-zinc-400 dark:text-zinc-600 cursor-not-allowed opacity-60'
+                className={`p-2.5 rounded-lg border text-xs flex items-center justify-between transition-all ${
+                  !isEnabled
+                    ? 'border-zinc-200 dark:border-zinc-800 opacity-60 cursor-not-allowed'
+                    : isSelected
+                    ? 'font-medium shadow-2xs cursor-pointer'
+                    : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-800/40 text-zinc-800 dark:text-zinc-200 cursor-pointer'
                 }`}
+                style={{
+                  backgroundColor: isSelected ? `${primaryColor}15` : undefined,
+                  borderColor: isSelected ? primaryColor : undefined,
+                  color: isSelected ? primaryColor : undefined,
+                }}
               >
-                <input
-                  type="radio"
-                  name={element.name}
-                  disabled={!isEnabled}
-                  value={choice.value}
-                  checked={value === choice.value}
-                  onChange={() => onChange(choice.value)}
-                  className="text-[#e86f32] focus:ring-[#e86f32] accent-[#e86f32] h-4 w-4 disabled:opacity-50"
-                />
-                <span>{choice.label}</span>
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="radio"
+                    name={element.name}
+                    disabled={!isEnabled}
+                    value={choice.value}
+                    checked={isSelected}
+                    onChange={() => onChange(choice.value)}
+                    style={{ accentColor: primaryColor }}
+                    className="h-3.5 w-3.5 disabled:opacity-50 cursor-pointer"
+                  />
+                  <span>{choice.label}</span>
+                </div>
               </label>
             );
           })}
@@ -1094,31 +1422,42 @@ const RunnerInputField: React.FC<{
       );
 
       return (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {visibleChoices.map((choice) => {
             const isEnabled = isChoiceEnabled(
               choice,
               choiceEl.choicesEnableIf,
               answers as Record<string, unknown>
             );
+            const isSelected = currentList.includes(choice.value);
             return (
               <label
                 key={choice.id || choice.value}
-                className={`flex items-center gap-2.5 text-xs ${
-                  isEnabled
-                    ? 'text-zinc-800 dark:text-zinc-200 cursor-pointer'
-                    : 'text-zinc-400 dark:text-zinc-600 cursor-not-allowed opacity-60'
+                className={`p-2.5 rounded-lg border text-xs flex items-center justify-between transition-all ${
+                  !isEnabled
+                    ? 'border-zinc-200 dark:border-zinc-800 opacity-60 cursor-not-allowed'
+                    : isSelected
+                    ? 'font-medium shadow-2xs cursor-pointer'
+                    : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-800/40 text-zinc-800 dark:text-zinc-200 cursor-pointer'
                 }`}
+                style={{
+                  backgroundColor: isSelected ? `${primaryColor}15` : undefined,
+                  borderColor: isSelected ? primaryColor : undefined,
+                  color: isSelected ? primaryColor : undefined,
+                }}
               >
-                <input
-                  type="checkbox"
-                  disabled={!isEnabled}
-                  value={choice.value}
-                  checked={currentList.includes(choice.value)}
-                  onChange={() => handleToggle(choice.value)}
-                  className="rounded text-[#e86f32] focus:ring-[#e86f32] accent-[#e86f32] h-4 w-4 disabled:opacity-50"
-                />
-                <span>{choice.label}</span>
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    disabled={!isEnabled}
+                    value={choice.value}
+                    checked={isSelected}
+                    onChange={() => handleToggle(choice.value)}
+                    style={{ accentColor: primaryColor }}
+                    className="rounded h-3.5 w-3.5 disabled:opacity-50 cursor-pointer"
+                  />
+                  <span>{choice.label}</span>
+                </div>
               </label>
             );
           })}
@@ -1132,25 +1471,29 @@ const RunnerInputField: React.FC<{
         isChoiceVisible(choice, choiceEl.choicesVisibleIf, answers as Record<string, unknown>)
       );
       return (
-        <select
-          value={typeof value === 'string' ? value : ''}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full max-w-sm text-xs px-3 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
-        >
-          <option value="">-- Pilih salah satu --</option>
-          {visibleChoices.map((choice) => {
-            const isEnabled = isChoiceEnabled(
-              choice,
-              choiceEl.choicesEnableIf,
-              answers as Record<string, unknown>
-            );
-            return (
-              <option key={choice.id || choice.value} value={choice.value} disabled={!isEnabled}>
-                {choice.label}
-              </option>
-            );
-          })}
-        </select>
+        <div className="relative w-full">
+          <select
+            value={typeof value === 'string' ? value : ''}
+            onChange={(e) => onChange(e.target.value)}
+            style={{ '--tw-ring-color': primaryColor } as React.CSSProperties}
+            className="w-full text-xs pl-3.5 pr-9 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:border-transparent appearance-none cursor-pointer"
+          >
+            <option value="">-- Pilih salah satu --</option>
+            {visibleChoices.map((choice) => {
+              const isEnabled = isChoiceEnabled(
+                choice,
+                choiceEl.choicesEnableIf,
+                answers as Record<string, unknown>
+              );
+              return (
+                <option key={choice.id || choice.value} value={choice.value} disabled={!isEnabled}>
+                  {choice.label}
+                </option>
+              );
+            })}
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
       );
     }
 
@@ -1161,7 +1504,7 @@ const RunnerInputField: React.FC<{
 
       return (
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1">
             {Array.from({ length: max }).map((_, i) => {
               const starNum = i + 1;
               const isFilled = starNum <= currentVal;
@@ -1170,13 +1513,18 @@ const RunnerInputField: React.FC<{
                   key={starNum}
                   type="button"
                   onClick={() => onChange(starNum)}
-                  className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all ${
-                    isFilled
-                      ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/40 text-amber-500 shadow-xs'
-                      : 'border-zinc-200 dark:border-zinc-700 hover:border-amber-300 text-zinc-400'
+                  style={{
+                    borderColor: isFilled ? primaryColor : undefined,
+                    backgroundColor: isFilled ? `${primaryColor}15` : undefined,
+                    color: isFilled ? primaryColor : undefined,
+                  }}
+                  className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
+                    !isFilled
+                      ? 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 text-zinc-400'
+                      : 'shadow-xs'
                   }`}
                 >
-                  <Star className={`w-5 h-5 ${isFilled ? 'fill-amber-400' : ''}`} />
+                  <Star className={`w-5 h-5 ${isFilled ? 'fill-current' : ''}`} />
                 </button>
               );
             })}
@@ -1196,6 +1544,8 @@ const RunnerInputField: React.FC<{
           config={regEl.regionConfig}
           value={value as RegionSelectionValue}
           onChange={onChange}
+          primaryColor={primaryColor}
+          isMobile={isMobile}
         />
       );
     }
@@ -1207,6 +1557,7 @@ const RunnerInputField: React.FC<{
           element={matrixEl}
           value={value as MatrixValue}
           onChange={onChange}
+          primaryColor={primaryColor}
         />
       );
     }
@@ -1218,6 +1569,7 @@ const RunnerInputField: React.FC<{
           element={matrixEl}
           value={value as MatrixDropdownValue}
           onChange={onChange}
+          primaryColor={primaryColor}
         />
       );
     }
@@ -1229,6 +1581,7 @@ const RunnerInputField: React.FC<{
           element={matrixEl}
           value={value as MatrixDynamicValue}
           onChange={onChange}
+          primaryColor={primaryColor}
         />
       );
     }
@@ -1240,6 +1593,7 @@ const RunnerInputField: React.FC<{
           element={fileEl}
           value={value as UploadedFileItem[] | undefined}
           onChange={onChange}
+          primaryColor={primaryColor}
         />
       );
     }
@@ -1254,6 +1608,7 @@ const RunnerInputField: React.FC<{
           element={{ ...rankEl, choices: visibleChoices }}
           value={value as string[] | undefined}
           onChange={onChange}
+          primaryColor={primaryColor}
         />
       );
     }
@@ -1265,6 +1620,7 @@ const RunnerInputField: React.FC<{
           element={boolEl}
           value={typeof value === 'boolean' ? value : undefined}
           onChange={onChange}
+          primaryColor={primaryColor}
         />
       );
     }
@@ -1276,6 +1632,7 @@ const RunnerInputField: React.FC<{
           element={multiEl}
           value={value as MultipleTextValue}
           onChange={onChange}
+          primaryColor={primaryColor}
         />
       );
     }
@@ -1287,6 +1644,7 @@ const RunnerInputField: React.FC<{
           element={sliderEl}
           value={typeof value === 'number' ? value : undefined}
           onChange={onChange}
+          primaryColor={primaryColor}
         />
       );
     }
@@ -1306,6 +1664,7 @@ const RunnerInputField: React.FC<{
           }
           onChange={onChange}
           evalContext={answers as Record<string, unknown>}
+          primaryColor={primaryColor}
         />
       );
     }
@@ -1321,6 +1680,7 @@ const RunnerInputField: React.FC<{
           value={value as ImagePickerValue}
           onChange={onChange}
           evalContext={answers as Record<string, unknown>}
+          primaryColor={primaryColor}
         />
       );
     }
@@ -1344,6 +1704,7 @@ const RunnerInputField: React.FC<{
           answers={answers as Record<string, unknown>}
           value={typeof value === 'string' || typeof value === 'number' ? value : undefined}
           onChange={onChange}
+          primaryColor={primaryColor}
         />
       );
     }
@@ -1361,7 +1722,7 @@ const RunnerInputField: React.FC<{
     case 'panel': {
       const panelEl = element as PanelElement;
       return (
-        <PanelContainer element={panelEl}>
+        <PanelContainer element={panelEl} primaryColor={primaryColor}>
           <div className="space-y-4">
             {panelEl.elements.map((childEl) => {
               if (childEl.visibleIf) {
@@ -1421,6 +1782,7 @@ const RunnerInputField: React.FC<{
                         onAnswerChange(childEl.name, newChildVal);
                       }
                     }}
+                    isMobile={isMobile}
                   />
                 </div>
               );
@@ -1437,6 +1799,7 @@ const RunnerInputField: React.FC<{
           element={panDyn}
           value={value as PanelDynamicValue}
           onChange={(newVal) => onChange(newVal)}
+          primaryColor={primaryColor}
           renderElement={(tplEl, childVal, onChildChange) => (
             <RunnerInputField
               element={tplEl}

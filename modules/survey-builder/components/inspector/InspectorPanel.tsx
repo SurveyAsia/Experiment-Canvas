@@ -7,10 +7,6 @@ import {
   Copy,
   Plus,
   X,
-  Compass,
-  FileText,
-  Globe,
-  Palette,
   Eye,
   SlidersHorizontal,
   ChevronDown,
@@ -23,6 +19,8 @@ import {
 } from '@/modules/survey-builder/store/useBuilderStore';
 import {
   SurveyElement,
+  MaskType,
+  TextQuestionElement,
   ChoiceOption,
   ChoiceQuestionElement,
   RatingQuestionElement,
@@ -50,6 +48,34 @@ import {
 import { QuestionLogicPanel } from './VisualLogicBuilder';
 import { PageLogicPanel } from './PageLogicPanel';
 import { VariablePipingDropdown } from './VariablePipingDropdown';
+import { formatCustomPattern } from '@/lib/survey/inputMasking';
+
+const QUESTION_TYPE_LABELS: Record<string, string> = {
+  text: 'Teks Singkat',
+  textarea: 'Paragraf',
+  number: 'Angka',
+  multipletext: 'Teks Ganda',
+  slider: 'Slider',
+  radio: 'Pilihan Tunggal',
+  checkbox: 'Kotak Centang',
+  dropdown: 'Dropdown',
+  tagbox: 'Tagbox',
+  boolean: 'Ya / Tidak',
+  rating: 'Rating',
+  imagepicker: 'Pemilih Gambar',
+  ranking: 'Peringkat',
+  matrix: 'Matriks Tunggal',
+  matrixdropdown: 'Matriks Ganda',
+  matrixdynamic: 'Matriks Dinamis',
+  panel: 'Panel Grup',
+  paneldynamic: 'Panel Dinamis',
+  file: 'Unggah Berkas',
+  signaturepad: 'Tanda Tangan',
+  expression: 'Hasil Rumus',
+  html: 'Teks HTML',
+  image: 'Gambar Statis',
+  region_hierarchy: 'Pilih Wilayah',
+};
 
 export const InspectorPanel: React.FC = () => {
   const {
@@ -63,6 +89,7 @@ export const InspectorPanel: React.FC = () => {
     updateSurveyMeta,
     updatePage,
     setActiveStudioTab,
+    toggleInspector,
   } = useBuilderStore();
 
   const [globalTab, setGlobalTab] = useState<'page' | 'survey'>('page');
@@ -87,42 +114,52 @@ export const InspectorPanel: React.FC = () => {
 
   if (!selectedElement) {
     return (
-      <aside className="w-84 bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 p-4 flex flex-col h-full overflow-y-auto">
+      <aside className="absolute md:relative inset-y-0 right-0 z-30 w-full sm:w-96 md:w-96 shrink-0 bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 flex flex-col h-full overflow-hidden shadow-2xl md:shadow-none transition-all duration-150">
         {/* Top Scope Switcher: Halaman Aktif vs Survei Global */}
-        <div className="flex rounded-lg bg-zinc-100 dark:bg-zinc-800 p-1 gap-1 text-[11px] mb-4">
-          <button
-            type="button"
-            onClick={() => setGlobalTab('page')}
-            className={`flex-1 py-1.5 px-2 rounded-md font-medium transition-all flex items-center justify-center gap-1.5 ${
-              globalTab === 'page'
-                ? 'bg-white dark:bg-zinc-700 text-[#e86f32] shadow-xs'
-                : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Halaman Ini</span>
-          </button>
+        <div className="p-3 border-b border-zinc-200 dark:border-zinc-800 shrink-0 bg-white dark:bg-zinc-900 flex items-center justify-between gap-2">
+          <div className="grid grid-cols-2 h-8 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5 bg-transparent text-xs font-medium gap-0.5 flex-1">
+            <button
+              type="button"
+              onClick={() => setGlobalTab('page')}
+              className={`h-full px-2.5 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
+                globalTab === 'page'
+                  ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+                  : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
+              }`}
+            >
+              <span className="truncate">Halaman Ini</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setGlobalTab('survey')}
+              className={`h-full px-2.5 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
+                globalTab === 'survey'
+                  ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+                  : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
+              }`}
+            >
+              <span className="truncate">Survei Global</span>
+            </button>
+          </div>
 
           <button
             type="button"
-            onClick={() => setGlobalTab('survey')}
-            className={`flex-1 py-1.5 px-2 rounded-md font-medium transition-all flex items-center justify-center gap-1.5 ${
-              globalTab === 'survey'
-                ? 'bg-white dark:bg-zinc-700 text-[#e86f32] shadow-xs'
-                : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
-            }`}
+            onClick={() => toggleInspector(false)}
+            title="Tutup Pengaturan (Esc)"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0 border border-zinc-200/80 dark:border-zinc-800"
           >
-            <Globe className="w-3.5 h-3.5" />
-            <span>Survei Global</span>
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {globalTab === 'page' && activePage ? (
+        {/* Scrollable Form Body */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4 max-w-full min-w-0">
+          {globalTab === 'page' && activePage ? (
           <div className="space-y-4">
             <div>
-              <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#e86f32]" />
-                <span>Pengaturan Halaman</span>
+              <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 block">
+                Pengaturan Halaman
               </span>
               <p className="text-[11px] text-zinc-500 mt-0.5">
                 Atur judul, petunjuk, serta logika percabangan untuk halaman ini.
@@ -166,9 +203,8 @@ export const InspectorPanel: React.FC = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <Compass className="w-4 h-4 text-[#e86f32]" />
-              <span>Pengaturan Survei Global</span>
+            <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+              Pengaturan Survei Global
             </h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 -mt-2">
               Pengaturan dasar yang berlaku untuk keseluruhan kuesioner.
@@ -202,31 +238,29 @@ export const InspectorPanel: React.FC = () => {
               <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-2">
                 Model Tampilan Responden
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 h-8 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5 bg-transparent text-xs font-medium gap-0.5 w-full">
                 <button
                   type="button"
                   onClick={() => setNavigationMode('scroll')}
-                  className={`px-3 py-2 rounded-md border text-xs font-medium transition-all text-left ${
+                  className={`h-full px-2.5 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
                     survey.navigationMode === 'scroll'
-                      ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32]'
-                      : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                      ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+                      : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
                   }`}
                 >
-                  <div className="font-semibold">Single Scroll</div>
-                  <div className="text-[10px] opacity-75 mt-0.5">Semua dalam 1 halaman</div>
+                  <span className="truncate">Satu Halaman</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setNavigationMode('wizard')}
-                  className={`px-3 py-2 rounded-md border text-xs font-medium transition-all text-left ${
+                  className={`h-full px-2.5 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
                     survey.navigationMode === 'wizard'
-                      ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32]'
-                      : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                      ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+                      : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
                   }`}
                 >
-                  <div className="font-semibold">Multi-Page</div>
-                  <div className="text-[10px] opacity-75 mt-0.5">Wizard step per halaman</div>
+                  <span className="truncate">Multi Halaman</span>
                 </button>
               </div>
             </div>
@@ -251,26 +285,26 @@ export const InspectorPanel: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveStudioTab('theme')}
-                  className="w-full py-1.5 px-3 rounded-lg bg-[#fcf4f2] hover:bg-[#f7d3c2]/40 text-[#e86f32] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors border border-[#f7d3c2]"
+                  className="w-full h-8 px-3 rounded-lg bg-[#e86f32] hover:bg-[#d35e23] text-white text-xs font-semibold flex items-center justify-center transition-colors shadow-xs cursor-pointer"
                 >
-                  <Palette className="w-3.5 h-3.5" />
                   <span>Kustomisasi Tema & Tampilan Lengkap</span>
                 </button>
               </div>
             </div>
           </div>
         )}
+        </div>
       </aside>
     );
   }
 
   return (
-    <aside className="w-84 bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 flex flex-col h-full overflow-hidden">
+    <aside className="absolute md:relative inset-y-0 right-0 z-30 w-full sm:w-96 md:w-96 shrink-0 bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 flex flex-col h-full overflow-hidden shadow-2xl md:shadow-none transition-all duration-150">
       {/* Header */}
       <div className="p-3.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50/50 dark:bg-zinc-800/40">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32]">
-            {selectedElement.type}
+            {QUESTION_TYPE_LABELS[selectedElement.type] || selectedElement.type}
           </span>
           <span className="text-xs text-zinc-400 font-mono">#{selectedElement.name}</span>
         </div>
@@ -289,15 +323,24 @@ export const InspectorPanel: React.FC = () => {
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
+          <div className="w-[1px] h-4 bg-zinc-200 dark:bg-zinc-700 mx-0.5" />
+          <button
+            type="button"
+            onClick={() => toggleInspector(false)}
+            title="Tutup Pengaturan (Esc)"
+            className="p-1.5 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 
       {/* Settings Form Body */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4 max-w-full min-w-0">
         {/* Identifier / Key */}
         <div>
           <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-            Kunci Variabel (Field Name)
+            Kunci Variabel (Nama Field)
           </label>
           <input
             type="text"
@@ -340,36 +383,11 @@ export const InspectorPanel: React.FC = () => {
           />
         </div>
 
-        {/* Description / Subtitle */}
-        <div>
-          <div className="flex items-center justify-between mb-1">
-            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Keterangan Bantuan (Opsional)
-            </label>
-            <VariablePipingDropdown
-              currentElementId={selectedElement.id}
-              onSelectVariable={(token) => {
-                const current = selectedElement.description || '';
-                updateElement(selectedElement.id, {
-                  description: current ? `${current} ${token}` : token,
-                });
-              }}
-            />
-          </div>
-          <input
-            type="text"
-            value={selectedElement.description || ''}
-            onChange={(e) => updateElement(selectedElement.id, { description: e.target.value })}
-            placeholder="Petunjuk tambahan bagi responden..."
-            className="w-full text-xs px-3 py-1.5 border rounded-md border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
-          />
-        </div>
-
         {/* Required Toggle */}
         <div className="flex items-center justify-between p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/30">
           <div>
             <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-              Wajib Diisi (Required)
+              Wajib Diisi
             </div>
             <div className="text-[10px] text-zinc-400">Responden wajib menjawab</div>
           </div>
@@ -380,6 +398,34 @@ export const InspectorPanel: React.FC = () => {
             className="h-4 w-4 rounded text-[#e86f32] focus:ring-[#e86f32] accent-[#e86f32] cursor-pointer"
           />
         </div>
+
+        {/* Layout & Multi-Column Settings */}
+        <div className="flex items-center justify-between p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/30">
+          <div>
+            <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+              Mulai di Baris Baru
+            </div>
+            <div className="text-[10px] text-zinc-400">
+              {selectedElement.startWithNewLine === false
+                ? 'Sejajar berdampingan dengan pertanyaan sebelumnya (Multi-Kolom)'
+                : 'Pertanyaan ini memulai baris baru tersendiri'}
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            checked={selectedElement.startWithNewLine !== false}
+            onChange={(e) => updateElement(selectedElement.id, { startWithNewLine: e.target.checked })}
+            className="h-4 w-4 rounded text-[#e86f32] focus:ring-[#e86f32] accent-[#e86f32] cursor-pointer"
+          />
+        </div>
+
+        {/* Type-Specific: Text Question Input Masking */}
+        {selectedElement.type === 'text' && (
+          <TextMaskingEditor
+            element={selectedElement as TextQuestionElement}
+            onUpdate={(partial) => updateElement(selectedElement.id, partial)}
+          />
+        )}
 
         {/* Type-Specific: Choices (Radio / Checkbox / Dropdown / Tagbox) */}
         {(selectedElement.type === 'radio' ||
@@ -705,7 +751,7 @@ const ChoicesEditor: React.FC<{
           <button
             type="button"
             onClick={() => setShowFormulaSettings(!showFormulaSettings)}
-            className="flex items-center justify-between w-full text-left text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-[#e86f32] transition-colors"
+            className="flex items-center justify-between w-full text-left text-xs font-medium px-2 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:text-[#e86f32] hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors"
           >
             <span className="flex items-center gap-1.5">
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#e86f32]" />
@@ -791,16 +837,19 @@ const RatingEditor: React.FC<{
 
       <div>
         <label className="block text-[11px] text-zinc-500 mb-1">Maksimum Nilai Bintang</label>
-        <select
-          value={config.maxRate}
-          onChange={(e) => onUpdate({ ...config, maxRate: Number(e.target.value) })}
-          className="w-full text-xs px-2.5 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-        >
-          <option value={3}>3 Bintang</option>
-          <option value={5}>5 Bintang (Standar)</option>
-          <option value={7}>7 Bintang</option>
-          <option value={10}>10 Poin (Skala 1-10)</option>
-        </select>
+        <div className="relative">
+          <select
+            value={config.maxRate}
+            onChange={(e) => onUpdate({ ...config, maxRate: Number(e.target.value) })}
+            className="w-full text-xs pl-3 pr-9 py-2 border rounded-md border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] cursor-pointer appearance-none shadow-2xs"
+          >
+            <option value={3}>3 Bintang</option>
+            <option value={5}>5 Bintang (Standar)</option>
+            <option value={7}>7 Bintang</option>
+            <option value={10}>10 Poin (Skala 1-10)</option>
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -881,14 +930,17 @@ const RegionEditor: React.FC<{
 
       <div>
         <label className="block text-[11px] text-zinc-500 mb-1">Format Penyimpanan Jawaban</label>
-        <select
-          value={config.saveFormat}
-          onChange={(e) => onUpdate({ ...config, saveFormat: e.target.value as 'id_only' | 'composite' })}
-          className="w-full text-xs px-2.5 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-        >
-          <option value="composite">Lengkap (ID & Nama Wilayah)</option>
-          <option value="id_only">Kode ID Kemendagri Saja</option>
-        </select>
+        <div className="relative">
+          <select
+            value={config.saveFormat}
+            onChange={(e) => onUpdate({ ...config, saveFormat: e.target.value as 'id_only' | 'composite' })}
+            className="w-full text-xs pl-3 pr-9 py-2 border rounded-md border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] cursor-pointer appearance-none shadow-2xs"
+          >
+            <option value="composite">Lengkap (ID & Nama Wilayah)</option>
+            <option value="id_only">Kode ID Kemendagri Saja</option>
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
       </div>
     </div>
   );
@@ -965,30 +1017,28 @@ const MatrixEditor: React.FC<{
         <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">
           Tipe Pemilihan Matriks
         </label>
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 h-8 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5 bg-transparent text-xs font-medium gap-0.5 w-full">
           <button
             type="button"
             onClick={() => onUpdate({ matrixType: 'single' })}
-            className={`px-2.5 py-1.5 rounded-md border text-xs font-medium text-left transition-all ${
+            className={`h-full px-2.5 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
               matrixType === 'single'
-                ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32]'
-                : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
             }`}
           >
-            <div className="font-semibold">Single Choice</div>
-            <div className="text-[10px] opacity-75">1 opsi per baris</div>
+            <span className="truncate">Pilihan Tunggal</span>
           </button>
           <button
             type="button"
             onClick={() => onUpdate({ matrixType: 'multiple' })}
-            className={`px-2.5 py-1.5 rounded-md border text-xs font-medium text-left transition-all ${
+            className={`h-full px-2.5 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
               matrixType === 'multiple'
-                ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32]'
-                : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
             }`}
           >
-            <div className="font-semibold">Multiple Choice</div>
-            <div className="text-[10px] opacity-75">&gt;1 opsi per baris</div>
+            <span className="truncate">Pilihan Ganda</span>
           </button>
         </div>
       </div>
@@ -1206,28 +1256,31 @@ const MatrixDropdownEditor: React.FC<{
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-[10px] text-zinc-500 mb-0.5">Tipe Input Sel</label>
-                  <select
-                    value={col.cellType}
-                    onChange={(e) =>
-                      handleUpdateColumn(idx, {
-                        cellType: e.target.value as MatrixCellType,
-                        choices:
-                          e.target.value === 'dropdown' && (!col.choices || col.choices.length === 0)
-                            ? [
-                                { id: generateId('opt'), label: 'Opsi 1', value: 'opsi_1' },
-                                { id: generateId('opt'), label: 'Opsi 2', value: 'opsi_2' },
-                              ]
-                            : col.choices,
-                      })
-                    }
-                    className="w-full text-xs px-2 py-1 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-                  >
-                    <option value="dropdown">Dropdown</option>
-                    <option value="text">Teks Singkat</option>
-                    <option value="number">Angka</option>
-                    <option value="checkbox">Checkbox (Ya/Tidak)</option>
-                    <option value="rating">Rating (1-5)</option>
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={col.cellType}
+                      onChange={(e) =>
+                        handleUpdateColumn(idx, {
+                          cellType: e.target.value as MatrixCellType,
+                          choices:
+                            e.target.value === 'dropdown' && (!col.choices || col.choices.length === 0)
+                              ? [
+                                  { id: generateId('opt'), label: 'Opsi 1', value: 'opsi_1' },
+                                  { id: generateId('opt'), label: 'Opsi 2', value: 'opsi_2' },
+                                ]
+                              : col.choices,
+                        })
+                      }
+                      className="w-full text-xs pl-2.5 pr-8 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 appearance-none cursor-pointer"
+                    >
+                      <option value="dropdown">Dropdown</option>
+                      <option value="text">Teks Singkat</option>
+                      <option value="number">Angka</option>
+                      <option value="checkbox">Checkbox (Ya/Tidak)</option>
+                      <option value="rating">Rating (1-5)</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
                 </div>
 
                 <div>
@@ -1476,28 +1529,31 @@ const MatrixDynamicEditor: React.FC<{
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-[10px] text-zinc-500 mb-0.5">Tipe Input Sel</label>
-                  <select
-                    value={col.cellType}
-                    onChange={(e) =>
-                      handleUpdateColumn(idx, {
-                        cellType: e.target.value as MatrixCellType,
-                        choices:
-                          e.target.value === 'dropdown' && (!col.choices || col.choices.length === 0)
-                            ? [
-                                { id: generateId('opt'), label: 'Opsi 1', value: 'opsi_1' },
-                                { id: generateId('opt'), label: 'Opsi 2', value: 'opsi_2' },
-                              ]
-                            : col.choices,
-                      })
-                    }
-                    className="w-full text-xs px-2 py-1 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-                  >
-                    <option value="text">Teks Singkat</option>
-                    <option value="number">Angka</option>
-                    <option value="dropdown">Dropdown</option>
-                    <option value="checkbox">Checkbox (Ya/Tidak)</option>
-                    <option value="rating">Rating (1-5)</option>
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={col.cellType}
+                      onChange={(e) =>
+                        handleUpdateColumn(idx, {
+                          cellType: e.target.value as MatrixCellType,
+                          choices:
+                            e.target.value === 'dropdown' && (!col.choices || col.choices.length === 0)
+                              ? [
+                                  { id: generateId('opt'), label: 'Opsi 1', value: 'opsi_1' },
+                                  { id: generateId('opt'), label: 'Opsi 2', value: 'opsi_2' },
+                                ]
+                              : col.choices,
+                        })
+                      }
+                      className="w-full text-xs pl-2.5 pr-8 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 appearance-none cursor-pointer"
+                    >
+                      <option value="text">Teks Singkat</option>
+                      <option value="number">Angka</option>
+                      <option value="dropdown">Dropdown</option>
+                      <option value="checkbox">Checkbox (Ya/Tidak)</option>
+                      <option value="rating">Rating (1-5)</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
                 </div>
 
                 <div>
@@ -1617,33 +1673,39 @@ const FileEditor: React.FC<{
       {/* Max size */}
       <div>
         <label className="block text-[11px] text-zinc-500 mb-1">Maksimum Ukuran per Berkas</label>
-        <select
-          value={maxFileSizeMB}
-          onChange={(e) => onUpdate({ maxFileSizeMB: Number(e.target.value) })}
-          className="w-full text-xs px-2.5 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-        >
-          <option value={2}>2 MB</option>
-          <option value={5}>5 MB</option>
-          <option value={10}>10 MB (Standar)</option>
-          <option value={25}>25 MB</option>
-          <option value={50}>50 MB</option>
-        </select>
+        <div className="relative">
+          <select
+            value={maxFileSizeMB}
+            onChange={(e) => onUpdate({ maxFileSizeMB: Number(e.target.value) })}
+            className="w-full text-xs pl-3 pr-9 py-2 border rounded-md border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] appearance-none cursor-pointer shadow-2xs"
+          >
+            <option value={2}>2 MB</option>
+            <option value={5}>5 MB</option>
+            <option value={10}>10 MB (Standar)</option>
+            <option value={25}>25 MB</option>
+            <option value={50}>50 MB</option>
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
       </div>
 
       {/* Max count */}
       <div>
         <label className="block text-[11px] text-zinc-500 mb-1">Jumlah Maksimal Berkas</label>
-        <select
-          value={maxFiles}
-          onChange={(e) => onUpdate({ maxFiles: Number(e.target.value) })}
-          className="w-full text-xs px-2.5 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-        >
-          <option value={1}>1 Berkas Saja (Tunggal)</option>
-          <option value={2}>Hingga 2 Berkas</option>
-          <option value={3}>Hingga 3 Berkas</option>
-          <option value={5}>Hingga 5 Berkas</option>
-          <option value={10}>Hingga 10 Berkas</option>
-        </select>
+        <div className="relative">
+          <select
+            value={maxFiles}
+            onChange={(e) => onUpdate({ maxFiles: Number(e.target.value) })}
+            className="w-full text-xs pl-3 pr-9 py-2 border rounded-md border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] appearance-none cursor-pointer shadow-2xs"
+          >
+            <option value={1}>1 Berkas Saja (Tunggal)</option>
+            <option value={2}>Hingga 2 Berkas</option>
+            <option value={3}>Hingga 3 Berkas</option>
+            <option value={5}>Hingga 5 Berkas</option>
+            <option value={10}>Hingga 10 Berkas</option>
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
       </div>
 
       {/* Allowed file formats */}
@@ -1835,7 +1897,7 @@ const RankingEditor: React.FC<{
         <button
           type="button"
           onClick={() => setShowFormulaSettings(!showFormulaSettings)}
-          className="flex items-center justify-between w-full text-left text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-[#e86f32] transition-colors"
+          className="flex items-center justify-between w-full text-left text-xs font-medium px-2 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:text-[#e86f32] hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors"
         >
           <span className="flex items-center gap-1.5">
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#e86f32]" />
@@ -1937,30 +1999,28 @@ const BooleanEditor: React.FC<{
       {/* Render Style */}
       <div>
         <label className="block text-[11px] text-zinc-500 mb-1">Gaya Tampilan Visual</label>
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 h-8 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5 bg-transparent text-xs font-medium gap-0.5 w-full">
           <button
             type="button"
             onClick={() => onUpdate({ renderAs: 'switch' })}
-            className={`px-2.5 py-1.5 rounded-md border text-xs font-medium text-left transition-all ${
+            className={`h-full px-2.5 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
               renderAs === 'switch'
-                ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32]'
-                : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
             }`}
           >
-            <div className="font-semibold">Toggle Switch</div>
-            <div className="text-[10px] opacity-75">Sakelar geser</div>
+            <span className="truncate">Sakelar Geser</span>
           </button>
           <button
             type="button"
             onClick={() => onUpdate({ renderAs: 'buttons' })}
-            className={`px-2.5 py-1.5 rounded-md border text-xs font-medium text-left transition-all ${
+            className={`h-full px-2.5 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
               renderAs === 'buttons'
-                ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32]'
-                : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
             }`}
           >
-            <div className="font-semibold">Dua Tombol</div>
-            <div className="text-[10px] opacity-75">Pill buttons</div>
+            <span className="truncate">Dua Tombol</span>
           </button>
         </div>
       </div>
@@ -2034,19 +2094,19 @@ const MultipleTextEditor: React.FC<{
         <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
           Tata Letak Kolom
         </label>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 h-8 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5 bg-transparent text-xs font-medium gap-0.5 w-full">
           {[1, 2, 3].map((cols) => (
             <button
               key={cols}
               type="button"
               onClick={() => onUpdate({ colCount: cols as 1 | 2 | 3 })}
-              className={`py-1.5 text-xs font-semibold rounded-md border text-center transition-all ${
+              className={`h-full px-2 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
                 colCount === cols
-                  ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32]'
-                  : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                  ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+                  : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
               }`}
             >
-              {cols} Kolom
+              <span className="truncate">{cols} Kolom</span>
             </button>
           ))}
         </div>
@@ -2116,26 +2176,29 @@ const MultipleTextEditor: React.FC<{
                 </div>
                 <div>
                   <label className="block text-[10px] text-zinc-500 mb-0.5">Tipe Input</label>
-                  <select
-                    value={item.inputType || 'text'}
-                    onChange={(e) =>
-                      handleUpdateItem(idx, {
-                        inputType: e.target.value as
-                          | 'text'
-                          | 'email'
-                          | 'number'
-                          | 'tel'
-                          | 'date',
-                      })
-                    }
-                    className="w-full text-xs px-2 py-1 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-                  >
-                    <option value="text">Teks</option>
-                    <option value="email">Email</option>
-                    <option value="number">Angka</option>
-                    <option value="tel">Telepon</option>
-                    <option value="date">Tanggal</option>
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={item.inputType || 'text'}
+                      onChange={(e) =>
+                        handleUpdateItem(idx, {
+                          inputType: e.target.value as
+                            | 'text'
+                            | 'email'
+                            | 'number'
+                            | 'tel'
+                            | 'date',
+                        })
+                      }
+                      className="w-full text-xs pl-2.5 pr-8 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 appearance-none cursor-pointer"
+                    >
+                      <option value="text">Teks</option>
+                      <option value="email">Email</option>
+                      <option value="number">Angka</option>
+                      <option value="tel">Telepon</option>
+                      <option value="date">Tanggal</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -2284,26 +2347,32 @@ const ImagePickerEditor: React.FC<{
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="block text-[11px] text-zinc-500 mb-1">Mode Pilihan</label>
-          <select
-            value={multiSelect ? 'multi' : 'single'}
-            onChange={(e) => onUpdate({ multiSelect: e.target.value === 'multi' })}
-            className="w-full text-xs px-2 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-          >
-            <option value="single">Satu Gambar Saja</option>
-            <option value="multi">Banyak Gambar (Multi)</option>
-          </select>
+          <div className="relative">
+            <select
+              value={multiSelect ? 'multi' : 'single'}
+              onChange={(e) => onUpdate({ multiSelect: e.target.value === 'multi' })}
+              className="w-full text-xs pl-2.5 pr-8 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 appearance-none cursor-pointer"
+            >
+              <option value="single">Satu Gambar Saja</option>
+              <option value="multi">Banyak Gambar (Multi)</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
         </div>
         <div>
           <label className="block text-[11px] text-zinc-500 mb-1">Jumlah Kolom</label>
-          <select
-            value={colCount}
-            onChange={(e) => onUpdate({ colCount: Number(e.target.value) as 2 | 3 | 4 })}
-            className="w-full text-xs px-2 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-          >
-            <option value={2}>2 Kolom</option>
-            <option value={3}>3 Kolom</option>
-            <option value={4}>4 Kolom</option>
-          </select>
+          <div className="relative">
+            <select
+              value={colCount}
+              onChange={(e) => onUpdate({ colCount: Number(e.target.value) as 2 | 3 | 4 })}
+              className="w-full text-xs pl-2.5 pr-8 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 appearance-none cursor-pointer"
+            >
+              <option value={2}>2 Kolom</option>
+              <option value={3}>3 Kolom</option>
+              <option value={4}>4 Kolom</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
         </div>
       </div>
 
@@ -2446,7 +2515,7 @@ const ImagePickerEditor: React.FC<{
           <button
             type="button"
             onClick={() => setShowFormulaSettings(!showFormulaSettings)}
-            className="flex items-center justify-between w-full text-left text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-[#e86f32] transition-colors"
+            className="flex items-center justify-between w-full text-left text-xs font-medium px-2 py-1.5 rounded-lg text-zinc-700 dark:text-zinc-300 hover:text-[#e86f32] hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors"
           >
             <span className="flex items-center gap-1.5">
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#e86f32]" />
@@ -2631,20 +2700,23 @@ const ExpressionEditor: React.FC<{
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="block text-[11px] text-zinc-500 mb-1">Gaya Tampilan</label>
-          <select
-            value={displayStyle}
-            onChange={(e) =>
-              onUpdate({
-                displayStyle: e.target.value as 'text' | 'badge' | 'currency' | 'percent',
-              })
-            }
-            className="w-full text-xs px-2.5 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-          >
-            <option value="text">Teks Standar</option>
-            <option value="badge">Lencana Sorot (Badge)</option>
-            <option value="currency">Format Mata Uang</option>
-            <option value="percent">Persentase (%)</option>
-          </select>
+          <div className="relative">
+            <select
+              value={displayStyle}
+              onChange={(e) =>
+                onUpdate({
+                  displayStyle: e.target.value as 'text' | 'badge' | 'currency' | 'percent',
+                })
+              }
+              className="w-full text-xs pl-2.5 pr-8 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 appearance-none cursor-pointer"
+            >
+              <option value="text">Teks Standar</option>
+              <option value="badge">Lencana Sorot (Badge)</option>
+              <option value="currency">Format Mata Uang</option>
+              <option value="percent">Persentase (%)</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
         </div>
 
         <div>
@@ -2755,31 +2827,37 @@ const ImagePresentationEditor: React.FC<{
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="block text-[11px] text-zinc-500 mb-1">Peregangan Gambar (Fit)</label>
-          <select
-            value={imageFit}
-            onChange={(e) =>
-              onUpdate({ imageFit: e.target.value as 'cover' | 'contain' | 'fill' })
-            }
-            className="w-full text-xs px-2.5 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-          >
-            <option value="cover">Cover (Memenuhi Area)</option>
-            <option value="contain">Contain (Proporsional Utuh)</option>
-            <option value="fill">Fill (Rentangkan Penuh)</option>
-          </select>
+          <div className="relative">
+            <select
+              value={imageFit}
+              onChange={(e) =>
+                onUpdate({ imageFit: e.target.value as 'cover' | 'contain' | 'fill' })
+              }
+              className="w-full text-xs pl-2.5 pr-8 py-1.5 border rounded-md border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] cursor-pointer appearance-none shadow-2xs"
+            >
+              <option value="cover">Cover (Memenuhi Area)</option>
+              <option value="contain">Contain (Proporsional Utuh)</option>
+              <option value="fill">Fill (Rentangkan Penuh)</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
         </div>
 
         <div>
           <label className="block text-[11px] text-zinc-500 mb-1">Tinggi Tampilan</label>
-          <select
-            value={imageHeight}
-            onChange={(e) => onUpdate({ imageHeight: e.target.value })}
-            className="w-full text-xs px-2.5 py-1.5 border rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-          >
-            <option value="160px">Kecil (160px)</option>
-            <option value="220px">Sedang (220px)</option>
-            <option value="320px">Besar (320px)</option>
-            <option value="auto">Ukuran Asli (Auto)</option>
-          </select>
+          <div className="relative">
+            <select
+              value={imageHeight}
+              onChange={(e) => onUpdate({ imageHeight: e.target.value })}
+              className="w-full text-xs pl-2.5 pr-8 py-1.5 border rounded-md border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] cursor-pointer appearance-none shadow-2xs"
+            >
+              <option value="160px">Kecil (160px)</option>
+              <option value="220px">Sedang (220px)</option>
+              <option value="320px">Besar (320px)</option>
+              <option value="auto">Ukuran Asli (Auto)</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
         </div>
       </div>
     </div>
@@ -2955,6 +3033,155 @@ const PanelDynamicEditor: React.FC<{
           ))}
         </div>
       </div>
+    </div>
+  );
+};
+
+// Sub-component: Text Question Input Masking Editor
+const TextMaskingEditor: React.FC<{
+  element: TextQuestionElement;
+  onUpdate: (partial: Partial<TextQuestionElement>) => void;
+}> = ({ element, onUpdate }) => {
+  const currentMask = element.maskType || 'none';
+  const [testInput, setTestInput] = useState('');
+
+  const PRESET_PATTERNS = [
+    { label: 'Plat Nomor', pattern: 'AA-9999-AA' },
+    { label: 'NPWP', pattern: '99.999.999.9-999.999' },
+    { label: 'Kode Pos', pattern: '99999' },
+    { label: 'No. Kartu', pattern: '9999-9999-9999' },
+    { label: 'Waktu (HH:mm)', pattern: '99:99' },
+    { label: 'Serial', pattern: 'AAA-9999' },
+  ];
+
+  const testedOutput = formatCustomPattern(testInput, element.maskPattern || '');
+
+  return (
+    <div className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-850/40 space-y-3">
+      <div>
+        <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+          Format Isian Otomatis (Input Masking)
+        </div>
+        <div className="text-[10px] text-zinc-400">
+          Membantu responden mengisi format data secara benar & otomatis
+        </div>
+      </div>
+
+      {/* Mask Type Selector */}
+      <div>
+        <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+          Tipe Format
+        </label>
+        <div className="relative">
+          <select
+            value={currentMask}
+            onChange={(e) => onUpdate({ maskType: e.target.value as MaskType })}
+            className="w-full text-xs pl-3 pr-9 py-2 border rounded-md border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] cursor-pointer appearance-none shadow-2xs"
+          >
+            <option value="none">Tanpa Format (Teks Bebas)</option>
+            <option value="currency">Mata Uang Rupiah (Rp 1.500.000)</option>
+            <option value="nik">NIK KTP Indonesia (16 Digit)</option>
+            <option value="phone">Nomor Telepon (+62 812-3456-7890)</option>
+            <option value="pattern">Pola Format Kustom</option>
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
+      </div>
+
+      {/* Currency Prefix */}
+      {currentMask === 'currency' && (
+        <div>
+          <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            Awalan Simbol Mata Uang
+          </label>
+          <input
+            type="text"
+            value={element.currencyPrefix ?? 'Rp '}
+            onChange={(e) => onUpdate({ currencyPrefix: e.target.value })}
+            placeholder="Rp "
+            className="w-full text-xs px-2.5 py-1.5 border rounded-md border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
+          />
+        </div>
+      )}
+
+      {/* Custom Pattern Section */}
+      {currentMask === 'pattern' && (
+        <div className="space-y-2.5 pt-1">
+          <div>
+            <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+              Rumus Pola Karakter:
+            </label>
+            <input
+              type="text"
+              value={element.maskPattern || ''}
+              onChange={(e) => onUpdate({ maskPattern: e.target.value })}
+              placeholder="Contoh: AA-9999-AA atau 99999"
+              className="w-full text-xs px-2.5 py-1.5 border rounded-md border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] font-mono tracking-wider"
+            />
+          </div>
+
+          {/* Quick Preset Buttons */}
+          <div>
+            <span className="text-[10px] text-zinc-400 block mb-1">Pilihan Pola Cepat:</span>
+            <div className="flex flex-wrap gap-1">
+              {PRESET_PATTERNS.map((preset) => (
+                <button
+                  key={preset.pattern}
+                  type="button"
+                  onClick={() => onUpdate({ maskPattern: preset.pattern })}
+                  className={`text-[10px] px-2 py-0.5 rounded-md border transition-colors cursor-pointer ${
+                    element.maskPattern === preset.pattern
+                      ? 'border-[#e86f32] bg-[#e86f32]/10 text-[#e86f32] font-bold'
+                      : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Legend Explanation Guide */}
+          <div className="p-2 rounded-md bg-zinc-100/70 dark:bg-zinc-800/60 text-[10px] space-y-1 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/60">
+            <div className="font-semibold text-zinc-700 dark:text-zinc-300">Cara Kerja Pola:</div>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
+              <div><code className="text-[#e86f32] font-bold">9</code> : Wajib Angka (0-9)</div>
+              <div><code className="text-[#e86f32] font-bold">A</code> : Wajib Huruf (A-Z)</div>
+              <div><code className="text-[#e86f32] font-bold">*</code> : Huruf / Angka</div>
+              <div><code className="text-[#e86f32] font-bold">- . /</code> : Pemisah Otomatis</div>
+            </div>
+          </div>
+
+          {/* Live Interactive Tester */}
+          <div className="p-2 rounded-md border border-dashed border-[#e86f32]/40 bg-[#e86f32]/5 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-[#e86f32]">Uji Coba Pola Langsung:</span>
+              {testInput && (
+                <button
+                  type="button"
+                  onClick={() => setTestInput('')}
+                  className="text-[9px] text-zinc-400 hover:text-zinc-600 underline"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+            <input
+              type="text"
+              value={testInput}
+              onChange={(e) => setTestInput(e.target.value)}
+              placeholder="Ketik apa saja di sini..."
+              className="w-full text-xs px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
+            />
+            <div className="flex items-center gap-1.5 text-[10px]">
+              <span className="text-zinc-400">Hasil:</span>
+              <span className="font-mono font-bold text-xs text-[#e86f32] px-1.5 py-0.5 rounded bg-white dark:bg-zinc-900 border border-[#e86f32]/30 truncate">
+                {testedOutput || '(Ketik untuk melihat hasil format)'}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

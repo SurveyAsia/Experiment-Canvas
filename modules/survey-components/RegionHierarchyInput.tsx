@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Loader2, AlertCircle, RefreshCw, MapPin } from 'lucide-react';
+import { Loader2, AlertCircle, RefreshCw, ChevronDown } from 'lucide-react';
 import { RegionHierarchyConfig, RegionLevel } from '@/types/survey';
 import {
   EmsifaWilayahService,
@@ -29,11 +29,13 @@ export interface RegionIdOnlyValue {
 
 export type RegionSelectionValue = RegionCompositeValue | RegionIdOnlyValue | undefined;
 
-interface RegionHierarchyInputProps {
+export interface RegionHierarchyInputProps {
   config: RegionHierarchyConfig;
   value: RegionSelectionValue;
   onChange: (value: RegionSelectionValue) => void;
   disabled?: boolean;
+  primaryColor?: string;
+  isMobile?: boolean;
 }
 
 export const RegionHierarchyInput: React.FC<RegionHierarchyInputProps> = ({
@@ -41,6 +43,8 @@ export const RegionHierarchyInput: React.FC<RegionHierarchyInputProps> = ({
   value,
   onChange,
   disabled = false,
+  primaryColor = '#e86f32',
+  isMobile = false,
 }) => {
   const { levels, labels, saveFormat } = config;
 
@@ -317,18 +321,15 @@ export const RegionHierarchyInput: React.FC<RegionHierarchyInputProps> = ({
   };
 
   return (
-    <div className="p-3.5 rounded-xl border border-rose-200/80 dark:border-rose-950/60 bg-rose-50/15 dark:bg-rose-950/10 space-y-3">
-      <div className="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-rose-400">
-        <span className="flex items-center gap-1.5">
-          <MapPin className="w-3.5 h-3.5" />
-          <span>Pilih Wilayah Domisili (EMSIFA Live Dataset)</span>
-        </span>
-        <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-mono">
+    <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40 space-y-3">
+      <div className="flex items-center justify-between text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+        <span>Pilih Wilayah Domisili (EMSIFA Live Dataset)</span>
+        <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-mono">
           Kemendagri
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className={`grid gap-3 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}>
         {/* Level 1: Provinsi */}
         {levels.includes('province') && (
           <RegionSelectField
@@ -339,6 +340,7 @@ export const RegionHierarchyInput: React.FC<RegionHierarchyInputProps> = ({
             error={errors.province}
             disabled={disabled}
             placeholder="-- Pilih Provinsi --"
+            primaryColor={primaryColor}
             onChange={handleProvinceSelect}
             onRetry={fetchProvinces}
           />
@@ -358,6 +360,7 @@ export const RegionHierarchyInput: React.FC<RegionHierarchyInputProps> = ({
                 ? 'Pilih provinsi terlebih dahulu'
                 : '-- Pilih Kota / Kabupaten --'
             }
+            primaryColor={primaryColor}
             onChange={handleRegencySelect}
             onRetry={() => handleProvinceSelect(currentProvinceId)}
           />
@@ -377,6 +380,7 @@ export const RegionHierarchyInput: React.FC<RegionHierarchyInputProps> = ({
                 ? 'Pilih kota/kabupaten terlebih dahulu'
                 : '-- Pilih Kecamatan --'
             }
+            primaryColor={primaryColor}
             onChange={handleDistrictSelect}
             onRetry={() => handleRegencySelect(currentRegencyId)}
           />
@@ -396,6 +400,7 @@ export const RegionHierarchyInput: React.FC<RegionHierarchyInputProps> = ({
                 ? 'Pilih kecamatan terlebih dahulu'
                 : '-- Pilih Kelurahan / Desa --'
             }
+            primaryColor={primaryColor}
             onChange={handleVillageSelect}
             onRetry={() => handleDistrictSelect(currentDistrictId)}
           />
@@ -413,6 +418,7 @@ interface RegionSelectFieldProps {
   error: string | null;
   disabled: boolean;
   placeholder: string;
+  primaryColor?: string;
   onChange: (id: string) => void;
   onRetry: () => void;
 }
@@ -425,6 +431,7 @@ const RegionSelectField: React.FC<RegionSelectFieldProps> = ({
   error,
   disabled,
   placeholder,
+  primaryColor,
   onChange,
   onRetry,
 }) => {
@@ -436,39 +443,42 @@ const RegionSelectField: React.FC<RegionSelectFieldProps> = ({
         </label>
         {loading && (
           <span className="flex items-center gap-1 text-[10px] text-zinc-400">
-            <Loader2 className="w-3 h-3 animate-spin text-rose-500" />
+            <Loader2 className="w-3 h-3 animate-spin text-zinc-400" />
             <span>Memuat...</span>
           </span>
         )}
       </div>
 
       {error ? (
-        <div className="flex items-center gap-2 p-1.5 rounded-lg border border-red-200 dark:border-red-950/60 bg-red-50 dark:bg-red-950/20 text-red-600 dark:text-red-400 text-[11px]">
+        <div className="flex items-center gap-2 p-1.5 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 text-[11px]">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
           <span className="flex-1 truncate">{error}</span>
           <button
             type="button"
             onClick={onRetry}
-            className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/40 text-red-700"
+            className="p-1 rounded hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-300"
             title="Coba lagi"
           >
             <RefreshCw className="w-3 h-3" />
           </button>
         </div>
       ) : (
-        <select
-          value={value}
-          disabled={disabled || loading}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full text-xs px-2.5 py-1.5 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-rose-500 disabled:opacity-50 disabled:bg-zinc-50 dark:disabled:bg-zinc-850 cursor-pointer"
-        >
-          <option value="">{placeholder}</option>
-          {options.map((opt) => (
-            <option key={opt.id} value={opt.id}>
-              {opt.name}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            value={value}
+            disabled={disabled || loading}
+            onChange={(e) => onChange(e.target.value)}
+            className="w-full text-xs pl-3.5 pr-9 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:border-zinc-400 dark:focus:border-zinc-600 disabled:opacity-50 disabled:bg-zinc-50 dark:disabled:bg-zinc-850 cursor-pointer appearance-none shadow-2xs transition-colors"
+          >
+            <option value="">{placeholder}</option>
+            {options.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.name}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
       )}
     </div>
   );

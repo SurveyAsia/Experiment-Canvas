@@ -14,7 +14,6 @@ import {
   ExternalLink,
   HelpCircle,
   FileText,
-  Filter,
   X,
   Code2,
   Sparkles,
@@ -568,185 +567,174 @@ export const SurveyLogicOverview: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-zinc-50 dark:bg-zinc-950 overflow-hidden">
+    <div className="flex-1 flex flex-col h-full bg-zinc-50 dark:bg-zinc-950 overflow-hidden w-full">
       {/* Top Banner / Dashboard Header */}
-      <div className="p-4 sm:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shrink-0">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shrink-0 w-full">
+        <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-[#fcf4f2] dark:bg-orange-950/70 text-[#e86f32] dark:text-[#f2854b] border border-[#f7d3c2] dark:border-orange-800/80">
-                <GitBranch className="w-5 h-5" />
+            <h1 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2.5">
+              <span>Ikhtisar Logika Survei</span>
+              <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#fcf4f2] dark:bg-[#e86f32]/10 text-[#e86f32] border border-[#f7d3c2] dark:border-[#e86f32]/30">
+                {stats.total} Aturan Aktif
               </span>
-              <div>
-                <h1 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                  <span>Ikhtisar & Manajemen Logika Survei</span>
-                  <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-[#fcf4f2] dark:bg-orange-900/60 text-[#e86f32] dark:text-[#f2854b] border border-[#f7d3c2]">
-                    {stats.total} Aturan Aktif
-                  </span>
-                </h1>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Semua aturan visibilitas, penguncian, kewajiban bersyarat, dan percabangan halaman di seluruh kuesioner.
-                </p>
-              </div>
-            </div>
+            </h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+              Kelola aturan visibilitas, penguncian, kewajiban bersyarat, dan percabangan halaman kuesioner.
+            </p>
           </div>
 
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setIsCreateModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-[#e86f32] hover:bg-[#d35e23] text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors"
+              className="h-8 px-3 rounded-lg bg-[#e86f32] hover:bg-[#d35e23] text-white text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer shrink-0"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
               <span>Buat Aturan Logika Baru</span>
             </button>
           </div>
         </div>
 
         {/* Metric Cards */}
-        <div className="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2 mt-5">
+        <div className="w-full grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5 mt-4">
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
-            className={`p-2.5 rounded-xl border text-left transition-all ${
+            className={`p-2.5 rounded-lg border text-left transition-all ${
               selectedCategory === 'all'
-                ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-orange-950/40 shadow-xs'
-                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-850/40 hover:border-zinc-300'
+                ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-[#e86f32]/10 shadow-xs'
+                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/40 hover:border-zinc-300'
             }`}
           >
-            <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Semua Aturan</div>
+            <div className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Semua</div>
             <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">{stats.total}</div>
           </button>
 
           <button
             type="button"
             onClick={() => setSelectedCategory('question_visible')}
-            className={`p-2.5 rounded-xl border text-left transition-all ${
+            className={`p-2.5 rounded-lg border text-left transition-all ${
               selectedCategory === 'question_visible'
-                ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-orange-950/40 shadow-xs'
-                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-850/40 hover:border-zinc-300'
+                ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-[#e86f32]/10 shadow-xs'
+                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/40 hover:border-zinc-300'
             }`}
           >
-            <div className="text-[10px] font-semibold text-[#e86f32] dark:text-[#f2854b] flex items-center gap-1 uppercase tracking-wider">
-              <Eye className="w-3 h-3" /> Tampil
-            </div>
+            <div className="text-xs font-medium text-[#e86f32] dark:text-[#f2854b] uppercase tracking-wider">Tampil</div>
             <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">{stats.visible}</div>
           </button>
 
           <button
             type="button"
             onClick={() => setSelectedCategory('question_enable')}
-            className={`p-2.5 rounded-xl border text-left transition-all ${
+            className={`p-2.5 rounded-lg border text-left transition-all ${
               selectedCategory === 'question_enable'
                 ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-950/40 shadow-xs'
-                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-850/40 hover:border-zinc-300'
+                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/40 hover:border-zinc-300'
             }`}
           >
-            <div className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1 uppercase tracking-wider">
-              <Lock className="w-3 h-3" /> Kunci
-            </div>
+            <div className="text-xs font-medium text-amber-600 dark:text-amber-400 uppercase tracking-wider">Kunci</div>
             <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">{stats.enable}</div>
           </button>
 
           <button
             type="button"
             onClick={() => setSelectedCategory('question_required')}
-            className={`p-2.5 rounded-xl border text-left transition-all ${
+            className={`p-2.5 rounded-lg border text-left transition-all ${
               selectedCategory === 'question_required'
                 ? 'border-rose-500 bg-rose-50/50 dark:bg-rose-950/40 shadow-xs'
-                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-850/40 hover:border-zinc-300'
+                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/40 hover:border-zinc-300'
             }`}
           >
-            <div className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1 uppercase tracking-wider">
-              <Asterisk className="w-3 h-3" /> Wajib
-            </div>
+            <div className="text-xs font-medium text-rose-600 dark:text-rose-400 uppercase tracking-wider">Wajib</div>
             <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">{stats.required}</div>
           </button>
 
           <button
             type="button"
             onClick={() => setSelectedCategory('question_reset')}
-            className={`p-2.5 rounded-xl border text-left transition-all ${
+            className={`p-2.5 rounded-lg border text-left transition-all ${
               selectedCategory === 'question_reset'
                 ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/40 shadow-xs'
-                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-850/40 hover:border-zinc-300'
+                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/40 hover:border-zinc-300'
             }`}
           >
-            <div className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 uppercase tracking-wider">
-              <RotateCcw className="w-3 h-3" /> Reset
-            </div>
+            <div className="text-xs font-medium text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Reset</div>
             <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">{stats.reset}</div>
           </button>
 
           <button
             type="button"
             onClick={() => setSelectedCategory('page_logic')}
-            className={`p-2.5 rounded-xl border text-left transition-all ${
+            className={`p-2.5 rounded-lg border text-left transition-all ${
               selectedCategory === 'page_logic'
                 ? 'border-violet-500 bg-violet-50/50 dark:bg-violet-950/40 shadow-xs'
-                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-850/40 hover:border-zinc-300'
+                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/40 hover:border-zinc-300'
             }`}
           >
-            <div className="text-[10px] font-semibold text-violet-600 dark:text-violet-400 flex items-center gap-1 uppercase tracking-wider">
-              <GitBranch className="w-3 h-3" /> Cabang
-            </div>
+            <div className="text-xs font-medium text-violet-600 dark:text-violet-400 uppercase tracking-wider">Cabang</div>
             <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">{stats.page}</div>
           </button>
 
           <button
             type="button"
             onClick={() => setSelectedCategory('triggers')}
-            className={`p-2.5 rounded-xl border text-left transition-all ${
+            className={`p-2.5 rounded-lg border text-left transition-all ${
               selectedCategory === 'triggers'
                 ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-950/40 shadow-xs'
                 : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-850/40 hover:border-zinc-300'
             }`}
           >
-            <div className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1 uppercase tracking-wider">
-              <Zap className="w-3 h-3 text-amber-500 fill-amber-500" /> Pemicu
-            </div>
+            <div className="text-xs font-medium text-amber-600 dark:text-amber-400 uppercase tracking-wider">Pemicu</div>
             <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">{stats.triggers}</div>
           </button>
 
           <button
             type="button"
             onClick={() => setSelectedCategory('calculated_values')}
-            className={`p-2.5 rounded-xl border text-left transition-all ${
+            className={`p-2.5 rounded-lg border text-left transition-all ${
               selectedCategory === 'calculated_values'
                 ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/40 shadow-xs'
                 : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-850/40 hover:border-zinc-300'
             }`}
           >
-            <div className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 uppercase tracking-wider">
-              <Calculator className="w-3 h-3 text-emerald-500" /> Kalkulasi
-            </div>
+            <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Kalkulasi</div>
             <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">{stats.calcValues}</div>
           </button>
         </div>
       </div>
 
       {/* Main Content Area: Search, Filters & Cards List */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-        <div className="max-w-6xl mx-auto space-y-4">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 w-full">
+        <div className="w-full space-y-4">
           {/* Search & Page Filter Controls */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-2.5" />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full">
+            {/* Pencarian di kiri - lebar samping lebih ringkas/pendek */}
+            <div className="relative flex items-center h-10 w-full sm:w-64 rounded-lg border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs hover:border-zinc-300 dark:hover:border-zinc-700 focus-within:border-[#e86f32] dark:focus-within:border-[#e86f32] focus-within:ring-2 focus-within:ring-[#e86f32]/10 transition-all px-3">
+              <Search className="w-3.5 h-3.5 text-[#e86f32] shrink-0 mr-2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari target pertanyaan atau teks ekspresi..."
-                className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32] shadow-2xs"
+                placeholder="Cari pertanyaan..."
+                className="w-full bg-transparent text-xs text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 focus:outline-none"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 text-xs px-1 cursor-pointer"
+                >
+                  ✕
+                </button>
+              )}
             </div>
 
-            <div className="flex items-center gap-2">
-              <Filter className="w-3.5 h-3.5 text-zinc-400" />
+            {/* Dropdown Semua Halaman di kanan - lebar samping lebih ringkas/pendek */}
+            <div className="relative flex items-center h-10 w-full sm:w-48 rounded-lg border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs hover:border-zinc-300 dark:hover:border-zinc-700 focus-within:border-[#e86f32] dark:focus-within:border-[#e86f32] focus-within:ring-2 focus-within:ring-[#e86f32]/10 transition-all px-3 shrink-0">
               <select
                 value={selectedPageFilter}
                 onChange={(e) => setSelectedPageFilter(e.target.value)}
-                className="text-xs px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] shadow-2xs cursor-pointer"
+                className="w-full bg-transparent text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none cursor-pointer pr-1 truncate"
               >
                 <option value="all">Semua Halaman ({survey.pages.length})</option>
                 {survey.pages.map((p, idx) => (
@@ -797,70 +785,56 @@ export const SurveyLogicOverview: React.FC = () => {
                     <div className="flex items-center gap-2 flex-wrap">
                       {/* Badge category */}
                       {item.category === 'question_visible' && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#fcf4f2] dark:bg-orange-950/60 text-[#e86f32] dark:text-[#f2854b] border border-[#f7d3c2] dark:border-orange-900/50 flex items-center gap-1">
-                          <Eye className="w-3 h-3 text-[#e86f32]" />
-                          <span>
-                            {item.targetKind === 'choice'
-                              ? item.isQuestionFormula
-                                ? 'Formula Visibilitas Pilihan'
-                                : 'Tampilkan Pilihan Opsi'
-                              : 'Tampilkan Pertanyaan'}
-                          </span>
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-[#fcf4f2] dark:bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] border border-[#f7d3c2] dark:border-[#e86f32]/30">
+                          {item.targetKind === 'choice'
+                            ? item.isQuestionFormula
+                              ? 'Formula Visibilitas Pilihan'
+                              : 'Tampilkan Pilihan Opsi'
+                            : 'Tampilkan Pertanyaan'}
                         </span>
                       )}
                       {item.category === 'question_enable' && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-900/50 flex items-center gap-1">
-                          <Lock className="w-3 h-3 text-amber-500" />
-                          <span>Kunci / Aktifkan Pertanyaan</span>
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-900/50">
+                          Kunci / Aktifkan Pertanyaan
                         </span>
                       )}
                       {item.category === 'question_required' && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900/50 flex items-center gap-1">
-                          <Asterisk className="w-3 h-3 text-rose-500" />
-                          <span>Wajib Bersyarat</span>
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900/50">
+                          Wajib Bersyarat
                         </span>
                       )}
                       {item.category === 'question_reset' && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-900/50 flex items-center gap-1">
-                          <RotateCcw className="w-3 h-3 text-indigo-500" />
-                          <span>Reset / Kosongkan Nilai</span>
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-900/50">
+                          Reset / Kosongkan Nilai
                         </span>
                       )}
                       {item.category === 'page_visible' && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 border border-teal-200/60 dark:border-teal-900/50 flex items-center gap-1">
-                          <FileText className="w-3 h-3 text-teal-500" />
-                          <span>Tampilkan Halaman</span>
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 border border-teal-200/60 dark:border-teal-900/50">
+                          Tampilkan Halaman
                         </span>
                       )}
                       {item.category === 'page_branch' && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-400 border border-violet-200/60 dark:border-violet-900/50 flex items-center gap-1">
-                          <GitBranch className="w-3 h-3 text-violet-500" />
-                          <span>
-                            {item.branchAction === 'completeSurvey'
-                              ? 'Selesaikan Survei (Screen-out)'
-                              : item.branchAction === 'skipToQuestion'
-                              ? 'Lompat ke Pertanyaan'
-                              : 'Percabangan Lompat Halaman'}
-                          </span>
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-400 border border-violet-200/60 dark:border-violet-900/50">
+                          {item.branchAction === 'completeSurvey'
+                            ? 'Selesaikan Survei (Screen-out)'
+                            : item.branchAction === 'skipToQuestion'
+                            ? 'Lompat ke Pertanyaan'
+                            : 'Percabangan Lompat Halaman'}
                         </span>
                       )}
                       {item.category === 'trigger' && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-900/50 flex items-center gap-1">
-                          <Zap className="w-3 h-3 text-amber-500 fill-amber-500" />
-                          <span>
-                            {item.triggerType === 'setvalue' && 'Pemicu: Isi Otomatis (SetValue)'}
-                            {item.triggerType === 'copyvalue' && 'Pemicu: Salin Nilai (CopyValue)'}
-                            {item.triggerType === 'runexpression' && 'Pemicu: Rumus Ekspresi (RunExpression)'}
-                            {item.triggerType === 'resetvalue' && 'Pemicu: Hapus / Kosongkan Nilai (ResetValue)'}
-                            {item.triggerType === 'complete' && 'Pemicu: Selesai Otomatis (Complete)'}
-                            {item.triggerType === 'skiptrigger' && 'Pemicu: Lompat Pertanyaan (Skip)'}
-                          </span>
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-900/50">
+                          {item.triggerType === 'setvalue' && 'Pemicu: Isi Otomatis'}
+                          {item.triggerType === 'copyvalue' && 'Pemicu: Salin Nilai'}
+                          {item.triggerType === 'runexpression' && 'Pemicu: Rumus Ekspresi'}
+                          {item.triggerType === 'resetvalue' && 'Pemicu: Kosongkan Nilai'}
+                          {item.triggerType === 'complete' && 'Pemicu: Selesai Otomatis'}
+                          {item.triggerType === 'skiptrigger' && 'Pemicu: Lompat Pertanyaan'}
                         </span>
                       )}
                       {item.category === 'calculated_value' && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-900/50 flex items-center gap-1">
-                          <Calculator className="w-3 h-3 text-emerald-500" />
-                          <span>Kalkulasi Global (Calculated Value)</span>
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-900/50">
+                          Kalkulasi Global
                         </span>
                       )}
 
@@ -884,7 +858,7 @@ export const SurveyLogicOverview: React.FC = () => {
                         {item.targetTitle}
                       </span>
                       {item.targetName !== 'survey' && (
-                        <code className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                        <code className="text-xs font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
                           #{item.targetName}
                         </code>
                       )}
@@ -892,20 +866,20 @@ export const SurveyLogicOverview: React.FC = () => {
 
                     {/* Expression Box */}
                     <div className="pt-1">
-                      <div className="inline-flex items-center gap-2 p-2 rounded-lg bg-zinc-950 text-emerald-400 font-mono text-xs max-w-full overflow-x-auto border border-zinc-800">
-                        <Code2 className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 text-zinc-800 dark:text-zinc-200 font-mono text-xs max-w-full overflow-x-auto border border-zinc-200 dark:border-zinc-700/70">
+                        <Code2 className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                         <span className="whitespace-pre">{item.expression}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Actions buttons */}
-                  <div className="flex items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-zinc-100 dark:border-zinc-800">
+                  <div className="flex items-center gap-1.5 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-zinc-100 dark:border-zinc-800">
                     <button
                       type="button"
                       onClick={() => handleJumpToCanvas(item)}
                       title="Buka dan sorot elemen ini di Kanvas Designer"
-                      className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1.5 transition-colors"
+                      className="h-8 px-2.5 rounded-lg border border-zinc-200/80 dark:border-zinc-700/80 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                     >
                       <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
                       <span>Lihat di Kanvas</span>
@@ -915,7 +889,7 @@ export const SurveyLogicOverview: React.FC = () => {
                       type="button"
                       onClick={() => setEditingItem(item)}
                       title="Edit aturan logika ini"
-                      className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-[#fcf4f2] dark:hover:bg-orange-950/40 hover:text-[#e86f32] transition-colors"
+                      className="w-8 h-8 rounded-lg border border-zinc-200/80 dark:border-zinc-700/80 text-zinc-700 dark:text-zinc-300 hover:bg-[#fcf4f2] dark:hover:bg-orange-950/40 hover:text-[#e86f32] transition-colors flex items-center justify-center shadow-2xs cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
@@ -924,7 +898,7 @@ export const SurveyLogicOverview: React.FC = () => {
                       type="button"
                       onClick={() => handleDeleteRule(item)}
                       title="Hapus aturan logika ini"
-                      className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                      className="w-8 h-8 rounded-lg border border-zinc-200/80 dark:border-zinc-700/80 text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors flex items-center justify-center shadow-2xs cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1348,7 +1322,7 @@ const CreateLogicRuleModal: React.FC<{
                 <span>Konfigurasi Variabel Kalkulasi Global (Calculated Value)</span>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                   Nama Variabel (Identifier):
                 </label>
                 <input
@@ -1358,12 +1332,12 @@ const CreateLogicRuleModal: React.FC<{
                   placeholder="Contoh: totalSkor, usiaResponden, statusKelayakan"
                   className="w-full text-xs px-3 py-2 font-mono border rounded-xl border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
                 />
-                <span className="text-[10px] text-zinc-400 mt-0.5 block">
+                <span className="text-xs text-zinc-400 mt-0.5 block">
                   Dapat dirujuk di seluruh survei menggunakan tanda kurung kurawal <code>&#123;{calcName || 'nama_variabel'}&#125;</code>.
                 </span>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                   Rumus Formula Kalkulasi:
                 </label>
                 <input
@@ -1373,7 +1347,7 @@ const CreateLogicRuleModal: React.FC<{
                   placeholder="Contoh: sum({skor1}, {skor2}) atau iif({usia} >= 18, 'Dewasa', 'Remaja')"
                   className="w-full text-xs px-3 py-2 font-mono border rounded-xl border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
                 />
-                <span className="text-[10px] text-zinc-400 mt-0.5 block">
+                <span className="text-xs text-zinc-400 mt-0.5 block">
                   Mendukung fungsi bawaan: <code>iif()</code>, <code>sum()</code>, <code>avg()</code>, <code>min()</code>, <code>max()</code>, <code>count()</code>, <code>age()</code>, <code>today()</code>, <code>dateAdd()</code>, <code>diffDays()</code>.
                 </span>
               </div>
@@ -1402,7 +1376,7 @@ const CreateLogicRuleModal: React.FC<{
               {ruleType === 'triggerSetValue' && (
                 <div className="space-y-2.5">
                   <div>
-                    <label className="block text-[11px] font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                       Pertanyaan Sasaran yang Akan Diisi:
                     </label>
                     <select
@@ -1418,7 +1392,7 @@ const CreateLogicRuleModal: React.FC<{
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                       Nilai yang Diisikan Otomatis:
                     </label>
                     <input
@@ -1435,7 +1409,7 @@ const CreateLogicRuleModal: React.FC<{
               {ruleType === 'triggerCopyValue' && (
                 <div className="space-y-2.5">
                   <div>
-                    <label className="block text-[11px] font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                       Salin Jawaban Dari Pertanyaan Sumber:
                     </label>
                     <select
@@ -1451,7 +1425,7 @@ const CreateLogicRuleModal: React.FC<{
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                       Tempelkan Jawaban Ke Pertanyaan Sasaran:
                     </label>
                     <select
@@ -1474,7 +1448,7 @@ const CreateLogicRuleModal: React.FC<{
               {ruleType === 'triggerRunExpression' && (
                 <div className="space-y-2.5">
                   <div>
-                    <label className="block text-[11px] font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                       Pertanyaan Sasaran Penampung Hasil:
                     </label>
                     <select
@@ -1490,7 +1464,7 @@ const CreateLogicRuleModal: React.FC<{
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                       Rumus / Formula Ekspresi yang Dihitung:
                     </label>
                     <input
@@ -1500,7 +1474,7 @@ const CreateLogicRuleModal: React.FC<{
                       placeholder="Contoh: {biaya_transportasi} * 1.11 atau {q1} + {q2}"
                       className="w-full text-xs px-3 py-2 font-mono border rounded-xl border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
                     />
-                    <span className="text-[10px] text-zinc-400 mt-0.5 block">
+                    <span className="text-xs text-zinc-400 mt-0.5 block">
                       Gunakan kurung kurawal nama variabel <code>{`{nama_pertanyaan}`}</code> untuk merujuk pada nilai isian.
                     </span>
                   </div>
@@ -1510,7 +1484,7 @@ const CreateLogicRuleModal: React.FC<{
               {ruleType === 'triggerResetValue' && (
                 <div className="space-y-2.5">
                   <div>
-                    <label className="block text-[11px] font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                       Pertanyaan Sasaran yang Akan Dihapus/Dikosongkan Jawabannya:
                     </label>
                     <select
@@ -1537,7 +1511,7 @@ const CreateLogicRuleModal: React.FC<{
               {ruleType === 'triggerSkip' && (
                 <div className="space-y-2.5">
                   <div>
-                    <label className="block text-[11px] font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                       Pertanyaan Sasaran yang Langsung Dituju:
                     </label>
                     <select

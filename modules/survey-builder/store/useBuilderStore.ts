@@ -191,7 +191,7 @@ export function createDefaultElement(type: QuestionType, counter: number = 1): S
         type: 'matrixdynamic',
         title: 'Riwayat Pengalaman / Entri Dinamis',
         description: 'Responden dapat menambahkan atau menghapus baris tabel secara mandiri',
-        addRowText: '+ Tambah Baris Baru',
+        addRowText: 'Tambah Baris Baru',
         minRowCount: 1,
         maxRowCount: 10,
         columns: [
@@ -315,7 +315,7 @@ export function createDefaultElement(type: QuestionType, counter: number = 1): S
         description: 'Responden dapat menduplikasi grup formulir ini sesuai kebutuhan',
         minPanelCount: 1,
         maxPanelCount: 5,
-        panelAddText: '+ Tambah Entri Riwayat',
+        panelAddText: 'Tambah Entri Riwayat',
         panelRemoveText: 'Hapus Entri Ini',
         templateElements: [
           createDefaultElement('text', counter * 100 + 1),
@@ -326,18 +326,18 @@ export function createDefaultElement(type: QuestionType, counter: number = 1): S
 }
 
 const defaultInitialSurvey: SurveySchema = {
-  id: generateId('survey'),
+  id: 'survey_init_001',
   title: 'Kuesioner Baru',
   description: 'Silakan isi formulir survei berikut ini dengan lengkap dan jujur.',
   navigationMode: 'scroll',
   pages: [
     {
-      id: generateId('page'),
+      id: 'page_init_001',
       title: 'Halaman 1',
       description: 'Bagian utama kuesioner',
       elements: [
         {
-          id: generateId('el'),
+          id: 'el_init_nama_lengkap',
           name: 'nama_lengkap',
           type: 'text',
           title: 'Nama Lengkap Responden',
@@ -345,7 +345,7 @@ const defaultInitialSurvey: SurveySchema = {
           isRequired: true,
         },
         {
-          id: generateId('el'),
+          id: 'el_init_domisili',
           name: 'domisili',
           type: 'region_hierarchy',
           title: 'Wilayah Tempat Tinggal',
@@ -363,18 +363,18 @@ const defaultInitialSurvey: SurveySchema = {
           },
         },
         {
-          id: generateId('el'),
+          id: 'el_init_status_pekerjaan',
           name: 'status_pekerjaan',
           type: 'radio',
           title: 'Apakah saat ini Anda sedang bekerja?',
           isRequired: true,
           choices: [
-            { id: generateId('opt'), label: 'Ya, bekerja aktif', value: 'bekerja' },
-            { id: generateId('opt'), label: 'Tidak / Belum bekerja', value: 'tidak_bekerja' },
+            { id: 'opt_init_bekerja', label: 'Ya, bekerja aktif', value: 'bekerja' },
+            { id: 'opt_init_tidak_bekerja', label: 'Tidak / Belum bekerja', value: 'tidak_bekerja' },
           ],
         },
         {
-          id: generateId('el'),
+          id: 'el_init_kepuasan_kerja',
           name: 'kepuasan_kerja',
           type: 'rating',
           title: 'Tingkat Kepuasan di Tempat Kerja',
@@ -416,12 +416,18 @@ interface BuilderState {
   activeDragItem: DragItemData | null;
   activePageId: string; // for multi-page wizard tab view in builder
   activeStudioTab: StudioTab;
+  isInspectorOpen: boolean;
+  isToolboxOpen: boolean;
+  isToolboxExpanded: boolean;
   historyPast: SurveySchema[];
   historyFuture: SurveySchema[];
   historyFeedback: string | null;
 
   // Selection actions
   selectElement: (id: string | null) => void;
+  toggleInspector: (open?: boolean) => void;
+  toggleToolbox: (open?: boolean) => void;
+  setIsToolboxExpanded: (expanded: boolean) => void;
   setActivePage: (pageId: string) => void;
   setActiveStudioTab: (tab: StudioTab) => void;
   setActiveDragItem: (item: DragItemData | null) => void;
@@ -499,11 +505,30 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   activeDragItem: null,
   activePageId: defaultInitialSurvey.pages[0]?.id || '',
   activeStudioTab: 'designer',
+  isInspectorOpen: true,
+  isToolboxOpen: true,
+  isToolboxExpanded: false,
   historyPast: [],
   historyFuture: [],
   historyFeedback: null,
 
-  selectElement: (id) => set({ selectedElementId: id }),
+  selectElement: (id) =>
+    set({
+      selectedElementId: id,
+      ...(id !== null ? { isInspectorOpen: true } : {}),
+    }),
+
+  toggleInspector: (open) =>
+    set((state) => ({
+      isInspectorOpen: typeof open === 'boolean' ? open : !state.isInspectorOpen,
+    })),
+
+  toggleToolbox: (open) =>
+    set((state) => ({
+      isToolboxOpen: typeof open === 'boolean' ? open : !state.isToolboxOpen,
+    })),
+
+  setIsToolboxExpanded: (expanded) => set({ isToolboxExpanded: expanded }),
 
   setActivePage: (pageId) => set({ activePageId: pageId }),
 

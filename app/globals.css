@@ -12,13 +12,15 @@
   --font-mono: var(--font-geist-mono);
   --color-brand: #e86f32;
   --color-brand-hover: #d35e23;
-  --color-brand-light: #fcf4f2;
+  --color-brand-active: #b84f1b;
+  --color-brand-tint: #fcf4f2;
   --color-brand-border: #f7d3c2;
+  --color-brand-glow: rgba(232, 111, 50, 0.25);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
+    --background: #09090b;
     --foreground: #ededed;
   }
 }
@@ -27,4 +29,90 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Auto-hiding scrollbar: completely hidden until active scrolling */
+.subtle-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.subtle-scrollbar::-webkit-scrollbar {
+  width: 0px !important;
+  height: 0px !important;
+  display: none !important;
+}
+
+/* Only when actively scrolling (.is-scrolling) */
+.subtle-scrollbar.is-scrolling {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(161, 161, 170, 0.5) transparent !important;
+}
+
+.subtle-scrollbar.is-scrolling::-webkit-scrollbar {
+  width: 4px !important;
+  height: 4px !important;
+  display: block !important;
+}
+
+.subtle-scrollbar.is-scrolling::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.subtle-scrollbar.is-scrolling::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.5) !important;
+  border-radius: 9999px !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .subtle-scrollbar.is-scrolling {
+    scrollbar-color: rgba(113, 113, 122, 0.6) transparent !important;
+  }
+  .subtle-scrollbar.is-scrolling::-webkit-scrollbar-thumb {
+    background: rgba(113, 113, 122, 0.6) !important;
+  }
+}
+
+/* Hide scrollbar completely */
+.no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  width: 0px !important;
+  height: 0px !important;
+  display: none !important;
+}
+
+/* Horizontal subtle scrollbar: completely hidden until actively scrolling (.is-scrolling) */
+.scroll-x-subtle {
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.scroll-x-subtle::-webkit-scrollbar {
+  height: 0px !important;
+  width: 0px !important;
+  display: none !important;
+}
+
+.scroll-x-subtle.is-scrolling {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(161, 161, 170, 0.5) transparent !important;
+}
+
+.scroll-x-subtle.is-scrolling::-webkit-scrollbar {
+  height: 4px !important;
+  display: block !important;
+}
+
+.scroll-x-subtle::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.scroll-x-subtle.is-scrolling::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.5) !important;
+  border-radius: 9999px !important;
 }

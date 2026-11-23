@@ -3,7 +3,6 @@
 
 import React, { useState } from 'react';
 import {
-  Eye,
   GitBranch,
   Plus,
   Trash2,
@@ -11,6 +10,7 @@ import {
   ArrowRight,
   CheckCircle2,
   SkipForward,
+  ChevronDown,
 } from 'lucide-react';
 import {
   SurveyPage,
@@ -75,36 +75,34 @@ export const PageLogicPanel: React.FC<PageLogicPanelProps> = ({
   return (
     <div className="space-y-4">
       {/* Section Switcher Tabs */}
-      <div className="flex rounded-lg bg-zinc-100 dark:bg-zinc-800 p-1 gap-1 text-[11px]">
+      <div className="grid grid-cols-2 h-8 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5 bg-transparent text-xs font-medium gap-0.5 w-full">
         <button
           type="button"
           onClick={() => setActiveSection('branching')}
-          className={`flex-1 py-1.5 px-2 rounded-md font-medium transition-all flex items-center justify-center gap-1.5 ${
+          className={`h-full px-2.5 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
             activeSection === 'branching'
-              ? 'bg-white dark:bg-zinc-700 text-[#e86f32] shadow-xs'
-              : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+              ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+              : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
           }`}
         >
-          <GitBranch className="w-3.5 h-3.5" />
-          <span>Percabangan & Lompat</span>
+          <span className="truncate">Percabangan</span>
           {hasBranchRules && (
-            <span className="w-1.5 h-1.5 rounded-full bg-[#e86f32]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#e86f32] ml-1 shrink-0" />
           )}
         </button>
 
         <button
           type="button"
           onClick={() => setActiveSection('visibility')}
-          className={`flex-1 py-1.5 px-2 rounded-md font-medium transition-all flex items-center justify-center gap-1.5 ${
+          className={`h-full px-2.5 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
             activeSection === 'visibility'
-              ? 'bg-white dark:bg-zinc-700 text-[#e86f32] shadow-xs'
-              : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+              ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+              : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
           }`}
         >
-          <Eye className="w-3.5 h-3.5" />
-          <span>Visibilitas Halaman</span>
+          <span className="truncate">Visibilitas</span>
           {hasVisibilityRule && (
-            <span className="w-1.5 h-1.5 rounded-full bg-[#e86f32]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#e86f32] ml-1 shrink-0" />
           )}
         </button>
       </div>
@@ -114,9 +112,8 @@ export const PageLogicPanel: React.FC<PageLogicPanelProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                <GitBranch className="w-3.5 h-3.5 text-[#e86f32]" />
-                <span>Aturan Navigasi & Lompat Halaman</span>
+              <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                Aturan Navigasi & Lompat Halaman
               </h4>
               <p className="text-[11px] text-zinc-500 mt-0.5">
                 Tentukan ke mana responden diarahkan saat menekan tombol &apos;Selanjutnya&apos; di halaman ini.
@@ -135,7 +132,7 @@ export const PageLogicPanel: React.FC<PageLogicPanelProps> = ({
               <button
                 type="button"
                 onClick={handleAddBranchRule}
-                className="mt-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] hover:bg-[#f7d3c2]/40 transition-colors inline-flex items-center gap-1"
+                className="mt-2 h-8 px-3.5 rounded-lg bg-[#e86f32] hover:bg-[#d35e23] text-white text-xs font-semibold transition-colors shadow-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Tambah Aturan Percabangan</span>
@@ -147,15 +144,15 @@ export const PageLogicPanel: React.FC<PageLogicPanelProps> = ({
                 return (
                   <div
                     key={rule.id || `rule_${idx}`}
-                    className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 shadow-xs space-y-3"
+                    className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 shadow-xs space-y-3 overflow-hidden max-w-full"
                   >
                     {/* Rule Header */}
                     <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32]">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] shrink-0">
                           Aturan #{idx + 1}
                         </span>
-                        <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                        <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 truncate">
                           Aksi Navigasi:
                         </span>
                       </div>
@@ -163,62 +160,77 @@ export const PageLogicPanel: React.FC<PageLogicPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRemoveBranchRule(idx)}
-                        className="p-1 rounded text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                        className="p-1 rounded text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0"
                         title="Hapus aturan percabangan ini"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
-                    {/* Action Selector */}
-                    <div className="space-y-2">
-                      <div className="grid grid-cols-3 gap-1.5">
+                    {/* Action Selector: Compact, balanced, centered, with icons beside text and zero overflow */}
+                    <div className="space-y-1.5 w-full max-w-full overflow-hidden">
+                      <div className="grid grid-cols-3 gap-1.5 w-full max-w-full min-w-0">
                         <button
                           type="button"
                           onClick={() => handleUpdateBranchRule(idx, { action: 'skipToPage' })}
-                          className={`px-2 py-1.5 rounded-lg border text-xs font-medium transition-all text-left flex flex-col justify-between ${
+                          className={`min-h-[58px] py-2 px-1.5 rounded-lg border text-center transition-all cursor-pointer min-w-0 overflow-hidden flex flex-col items-center justify-center ${
                             rule.action === 'skipToPage'
-                              ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32]'
-                              : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50'
+                              ? 'border-[#e86f32] bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-semibold shadow-xs'
+                              : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800'
                           }`}
+                          title="Lompat ke halaman (skipToPage)"
                         >
-                          <div className="flex items-center gap-1 mb-1">
-                            <ArrowRight className="w-3.5 h-3.5 text-[#e86f32] shrink-0" />
-                            <span className="font-semibold text-[11px] truncate">Lompat Hal</span>
+                          <div className="inline-flex items-center justify-center gap-1.5 max-w-full">
+                            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                            <span className="text-[11px] font-semibold leading-none truncate">
+                              Lompat Hal
+                            </span>
                           </div>
-                          <div className="text-[9px] opacity-75">skipToPage</div>
+                          <span className="text-[9px] text-zinc-400 dark:text-zinc-500 font-mono leading-none mt-1.5 block text-center truncate max-w-full">
+                            skipToPage
+                          </span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleUpdateBranchRule(idx, { action: 'skipToQuestion' })}
-                          className={`px-2 py-1.5 rounded-lg border text-xs font-medium transition-all text-left flex flex-col justify-between ${
+                          className={`min-h-[58px] py-2 px-1.5 rounded-lg border text-center transition-all cursor-pointer min-w-0 overflow-hidden flex flex-col items-center justify-center ${
                             rule.action === 'skipToQuestion'
-                              ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300'
-                              : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50'
+                              ? 'border-[#e86f32] bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-semibold shadow-xs'
+                              : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800'
                           }`}
+                          title="Lompat ke soal (skipToQuestion)"
                         >
-                          <div className="flex items-center gap-1 mb-1">
-                            <SkipForward className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                            <span className="font-semibold text-[11px] truncate">Lompat Soal</span>
+                          <div className="inline-flex items-center justify-center gap-1.5 max-w-full">
+                            <SkipForward className="w-3.5 h-3.5 shrink-0" />
+                            <span className="text-[11px] font-semibold leading-none truncate">
+                              Lompat Soal
+                            </span>
                           </div>
-                          <div className="text-[9px] opacity-75">skipToQuestion</div>
+                          <span className="text-[9px] text-zinc-400 dark:text-zinc-500 font-mono leading-none mt-1.5 block text-center truncate max-w-full">
+                            skipToQuestion
+                          </span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleUpdateBranchRule(idx, { action: 'completeSurvey' })}
-                          className={`px-2 py-1.5 rounded-lg border text-xs font-medium transition-all text-left flex flex-col justify-between ${
+                          className={`min-h-[58px] py-2 px-1.5 rounded-lg border text-center transition-all cursor-pointer min-w-0 overflow-hidden flex flex-col items-center justify-center ${
                             rule.action === 'completeSurvey'
-                              ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
-                              : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50'
+                              ? 'border-[#e86f32] bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-semibold shadow-xs'
+                              : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800'
                           }`}
+                          title="Selesaikan survei (completeSurvey)"
                         >
-                          <div className="flex items-center gap-1 mb-1">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                            <span className="font-semibold text-[11px] truncate">Selesai</span>
+                          <div className="inline-flex items-center justify-center gap-1.5 max-w-full">
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                            <span className="text-[11px] font-semibold leading-none truncate">
+                              Selesai
+                            </span>
                           </div>
-                          <div className="text-[9px] opacity-75">completeSurvey</div>
+                          <span className="text-[9px] text-zinc-400 dark:text-zinc-500 font-mono leading-none mt-1.5 block text-center truncate max-w-full">
+                            completeSurvey
+                          </span>
                         </button>
                       </div>
 
@@ -228,22 +240,25 @@ export const PageLogicPanel: React.FC<PageLogicPanelProps> = ({
                           <label className="block text-[10px] font-semibold text-zinc-500 mb-1">
                             Pilih Halaman Tujuan Lompatan:
                           </label>
-                          <select
-                            value={rule.targetPageId || ''}
-                            onChange={(e) =>
-                              handleUpdateBranchRule(idx, { targetPageId: e.target.value })
-                            }
-                            className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
-                          >
-                            {otherPages.map((p) => {
-                              const pageIdx = allPages.findIndex((item) => item.id === p.id);
-                              return (
-                                <option key={p.id} value={p.id}>
-                                  Halaman {pageIdx + 1}: {p.title || 'Tanpa Judul'}
-                                </option>
-                              );
-                            })}
-                          </select>
+                          <div className="relative">
+                            <select
+                              value={rule.targetPageId || ''}
+                              onChange={(e) =>
+                                handleUpdateBranchRule(idx, { targetPageId: e.target.value })
+                              }
+                              className="w-full max-w-full text-xs pl-2.5 pr-8 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32] truncate appearance-none cursor-pointer"
+                            >
+                              {otherPages.map((p) => {
+                                const pageIdx = allPages.findIndex((item) => item.id === p.id);
+                                return (
+                                  <option key={p.id} value={p.id}>
+                                    Halaman {pageIdx + 1}: {p.title || 'Tanpa Judul'}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          </div>
                         </div>
                       )}
 
@@ -253,20 +268,23 @@ export const PageLogicPanel: React.FC<PageLogicPanelProps> = ({
                           <label className="block text-[10px] font-semibold text-zinc-500 mb-1">
                             Pilih Pertanyaan Tujuan Lompatan:
                           </label>
-                          <select
-                            value={rule.targetQuestionName || ''}
-                            onChange={(e) =>
-                              handleUpdateBranchRule(idx, { targetQuestionName: e.target.value })
-                            }
-                            className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
-                          >
-                            <option value="">-- Pilih Pertanyaan Sasaran --</option>
-                            {allElements.map((el) => (
-                              <option key={el.id} value={el.name}>
-                                #{el.name} - {el.title || el.name}
-                              </option>
-                            ))}
-                          </select>
+                          <div className="relative">
+                            <select
+                              value={rule.targetQuestionName || ''}
+                              onChange={(e) =>
+                                handleUpdateBranchRule(idx, { targetQuestionName: e.target.value })
+                              }
+                              className="w-full max-w-full text-xs pl-2.5 pr-8 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32] truncate appearance-none cursor-pointer"
+                            >
+                              <option value="">-- Pilih Pertanyaan Sasaran --</option>
+                              {allElements.map((el) => (
+                                <option key={el.id} value={el.name}>
+                                  #{el.name} - {el.title || el.name}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          </div>
                         </div>
                       )}
                     </div>
@@ -297,7 +315,7 @@ export const PageLogicPanel: React.FC<PageLogicPanelProps> = ({
               <button
                 type="button"
                 onClick={handleAddBranchRule}
-                className="w-full py-2 border border-dashed rounded-xl border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:text-[#e86f32] hover:border-[#e86f32] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full h-8 px-3 rounded-lg bg-[#e86f32] hover:bg-[#d35e23] text-white text-xs font-semibold transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Tambah Aturan Percabangan Berikutnya</span>

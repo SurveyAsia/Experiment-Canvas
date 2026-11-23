@@ -11,6 +11,7 @@ interface MultipleTextInputProps {
   value: MultipleTextValue;
   onChange: (value: Record<string, string>) => void;
   disabled?: boolean;
+  primaryColor?: string;
 }
 
 export const MultipleTextInput: React.FC<MultipleTextInputProps> = ({
@@ -18,6 +19,7 @@ export const MultipleTextInput: React.FC<MultipleTextInputProps> = ({
   value = {},
   onChange,
   disabled = false,
+  primaryColor = '#e86f32',
 }) => {
   const { items, colCount = 2 } = element;
   const currentVal = value || {};
@@ -49,7 +51,7 @@ export const MultipleTextInput: React.FC<MultipleTextInputProps> = ({
             disabled={disabled}
             placeholder={item.placeholder || 'Isi jawaban...'}
             onChange={(e) => handleItemChange(item.name, e.target.value)}
-            className="w-full text-xs px-3 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-[#e86f32] disabled:opacity-50"
+            className="w-full text-xs px-3 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:border-transparent disabled:opacity-50"
           />
         </div>
       ))}

@@ -3,19 +3,11 @@
 
 import React, { useState } from 'react';
 import {
-  Eye,
-  Lock,
-  Asterisk,
-  Plus,
   Trash2,
-  Code2,
-  SlidersHorizontal,
-  CheckCircle2,
   AlertCircle,
-  Sparkles,
-  Layers,
-  RotateCcw,
-  SkipForward,
+  SlidersHorizontal,
+  Code2,
+  ChevronDown,
 } from 'lucide-react';
 import { useBuilderStore } from '@/modules/survey-builder/store/useBuilderStore';
 import {
@@ -88,95 +80,94 @@ export const QuestionLogicPanel: React.FC<{
     <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
       {/* Section Header */}
       <div className="flex items-center justify-between">
-        <label className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-          <Sparkles className="w-4 h-4 text-[#e86f32]" />
-          <span>Pengaturan Logika Bersyarat</span>
+        <label className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+          Pengaturan Logika Bersyarat
         </label>
-        <span className="text-[10px] text-zinc-400 font-mono">SurveyJS Logic</span>
+        <span className="text-xs text-zinc-400 font-mono">SurveyJS Logic</span>
       </div>
-      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 -mt-1 leading-relaxed">
+      <p className="text-xs text-zinc-500 dark:text-zinc-400 -mt-1 leading-relaxed">
         Atur kapan pertanyaan ini ditampilkan, dikunci (read-only), diwajibkan, dikosongkan, atau melompati pertanyaan.
       </p>
 
       {/* Logic Sub-Tabs */}
-      <div className="flex rounded-lg bg-zinc-100 dark:bg-zinc-800 p-1 gap-1 text-[11px]">
+      <div className="grid grid-cols-5 h-8 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5 bg-transparent text-xs font-medium gap-0.5 w-full">
         <button
           type="button"
           onClick={() => setActiveTab('visible')}
-          className={`flex-1 py-1.5 px-1.5 rounded-md font-medium transition-all flex items-center justify-center gap-1 ${
+          title="Logika Tampil (visibleIf)"
+          className={`h-full px-1 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
             activeTab === 'visible'
-              ? 'bg-white dark:bg-zinc-700 text-[#e86f32] shadow-xs'
-              : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+              ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+              : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
           }`}
         >
-          <Eye className="w-3.5 h-3.5" />
-          <span>Tampil</span>
+          <span className="text-[11px] truncate">Tampil</span>
           {hasVisibleLogic && (
-            <span className="w-1.5 h-1.5 rounded-full bg-[#e86f32]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#e86f32] ml-0.5 shrink-0" />
           )}
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('enable')}
-          className={`flex-1 py-1.5 px-1.5 rounded-md font-medium transition-all flex items-center justify-center gap-1 ${
+          title="Logika Kunci (enableIf)"
+          className={`h-full px-1 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
             activeTab === 'enable'
-              ? 'bg-white dark:bg-zinc-700 text-amber-600 dark:text-amber-300 shadow-xs'
-              : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+              ? 'border-amber-600/50 bg-amber-600/10 text-amber-700 dark:text-amber-300 font-bold'
+              : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
           }`}
         >
-          <Lock className="w-3.5 h-3.5" />
-          <span>Kunci</span>
+          <span className="text-[11px] truncate">Kunci</span>
           {hasEnableLogic && (
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 ml-0.5 shrink-0" />
           )}
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('required')}
-          className={`flex-1 py-1.5 px-1.5 rounded-md font-medium transition-all flex items-center justify-center gap-1 ${
+          title="Logika Wajib (requiredIf)"
+          className={`h-full px-1 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
             activeTab === 'required'
-              ? 'bg-white dark:bg-zinc-700 text-rose-600 dark:text-rose-300 shadow-xs'
-              : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+              ? 'border-rose-600/50 bg-rose-600/10 text-rose-700 dark:text-rose-300 font-bold'
+              : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
           }`}
         >
-          <Asterisk className="w-3.5 h-3.5" />
-          <span>Wajib</span>
+          <span className="text-[11px] truncate">Wajib</span>
           {hasRequiredLogic && (
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 ml-0.5 shrink-0" />
           )}
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('reset')}
-          className={`flex-1 py-1.5 px-1.5 rounded-md font-medium transition-all flex items-center justify-center gap-1 ${
+          title="Logika Kosongkan / Reset Jawaban (resetValueIf)"
+          className={`h-full px-1 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
             activeTab === 'reset'
-              ? 'bg-white dark:bg-zinc-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
-              : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+              ? 'border-indigo-600/50 bg-indigo-600/10 text-indigo-700 dark:text-indigo-300 font-bold'
+              : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
           }`}
         >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset</span>
+          <span className="text-[11px] truncate">Reset</span>
           {hasResetLogic && (
-            <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+            <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 ml-0.5 shrink-0" />
           )}
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('skip')}
-          className={`flex-1 py-1.5 px-1.5 rounded-md font-medium transition-all flex items-center justify-center gap-1 ${
+          title="Logika Lompat Pertanyaan (skiptrigger)"
+          className={`h-full px-1 rounded-md border transition-all flex items-center justify-center cursor-pointer min-w-0 ${
             activeTab === 'skip'
-              ? 'bg-white dark:bg-zinc-700 text-blue-600 dark:text-blue-300 shadow-xs'
-              : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+              ? 'border-blue-600/50 bg-blue-600/10 text-blue-700 dark:text-blue-300 font-bold'
+              : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
           }`}
         >
-          <SkipForward className="w-3.5 h-3.5" />
-          <span>Lompat</span>
+          <span className="text-[11px] truncate">Lompat</span>
           {hasSkipLogic && (
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 ml-0.5 shrink-0" />
           )}
         </button>
       </div>
@@ -248,35 +239,38 @@ export const QuestionLogicPanel: React.FC<{
             <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
               Pertanyaan Sasaran Lompatan:
             </label>
-            <select
-              value={skipTrigger?.gotoName || ''}
-              onChange={(e) => {
-                const targetName = e.target.value;
-                if (!targetName) {
-                  if (skipTrigger) removeTrigger(skipTrigger.id);
-                  return;
-                }
-                if (skipTrigger) {
-                  updateTrigger(skipTrigger.id, { gotoName: targetName });
-                } else {
-                  addTrigger({
-                    id: `tr_${Date.now()}`,
-                    type: 'skiptrigger',
-                    gotoName: targetName,
-                    expression: `{${element.name}} notempty`,
-                  });
-                }
-              }}
-              className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
-            >
-              <option value="">-- Pilih Pertanyaan Sasaran (Aktifkan Lompatan) --</option>
-              {availableElements.map((el) => (
-                <option key={el.id} value={el.name}>
-                  #{el.name}: {el.title || el.name}
-                </option>
-              ))}
-            </select>
-            <p className="text-[10px] text-zinc-400 mt-1">
+            <div className="relative">
+              <select
+                value={skipTrigger?.gotoName || ''}
+                onChange={(e) => {
+                  const targetName = e.target.value;
+                  if (!targetName) {
+                    if (skipTrigger) removeTrigger(skipTrigger.id);
+                    return;
+                  }
+                  if (skipTrigger) {
+                    updateTrigger(skipTrigger.id, { gotoName: targetName });
+                  } else {
+                    addTrigger({
+                      id: `tr_${Date.now()}`,
+                      type: 'skiptrigger',
+                      gotoName: targetName,
+                      expression: `{${element.name}} notempty`,
+                    });
+                  }
+                }}
+                className="w-full text-xs pl-3 pr-9 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32] appearance-none cursor-pointer"
+              >
+                <option value="">-- Pilih Pertanyaan Sasaran (Aktifkan Lompatan) --</option>
+                {availableElements.map((el) => (
+                  <option key={el.id} value={el.name}>
+                    #{el.name}: {el.title || el.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+            <p className="text-xs text-zinc-400 mt-1">
               Responden akan langsung melompat ke pertanyaan sasaran saat kondisi terpenuhi.
             </p>
           </div>
@@ -390,7 +384,7 @@ export const StandaloneConditionEditor: React.FC<StandaloneConditionEditorProps>
   };
 
   return (
-    <div className="space-y-3 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60">
+    <div className="space-y-3 p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60 overflow-hidden max-w-full">
       {/* Title & Clear Action */}
       {(title || hasRule) && (
         <div className="flex items-center justify-between">
@@ -401,7 +395,7 @@ export const StandaloneConditionEditor: React.FC<StandaloneConditionEditorProps>
               </span>
             )}
             {description && (
-              <p className="text-[10px] text-zinc-500 mt-0.5 leading-tight">
+              <p className="text-xs text-zinc-500 mt-0.5 leading-tight">
                 {description}
               </p>
             )}
@@ -411,66 +405,58 @@ export const StandaloneConditionEditor: React.FC<StandaloneConditionEditorProps>
             <button
               type="button"
               onClick={handleClearRule}
-              className="text-[10px] text-zinc-400 hover:text-red-500 flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded hover:bg-red-50 dark:hover:bg-red-950/40"
+              className="p-1.5 text-zinc-400 hover:text-red-500 rounded hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer shrink-0"
               title="Hapus aturan kondisi ini"
             >
-              <Trash2 className="w-3 h-3" />
-              <span>Hapus</span>
+              <Trash2 className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
       )}
 
       {/* Mode Switcher: Visual vs Code */}
-      <div className="flex items-center justify-between pt-1">
-        <div className="flex rounded-md bg-zinc-200/80 dark:bg-zinc-800 p-0.5 text-[10px]">
+      <div className="space-y-1.5 pt-1">
+        <div className="grid grid-cols-2 h-8 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5 bg-transparent text-[11px] font-medium gap-0.5 w-full">
           <button
             type="button"
             onClick={() => setMode('visual')}
-            className={`px-2.5 py-1 rounded font-medium flex items-center gap-1 transition-all ${
+            className={`h-full px-2 rounded-md border transition-all flex items-center justify-center gap-1.5 cursor-pointer min-w-0 ${
               mode === 'visual'
-                ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-2xs font-semibold'
-                : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+                ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-semibold'
+                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
             }`}
           >
-            <SlidersHorizontal className="w-3 h-3" />
-            <span>Visual Builder</span>
+            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+            <span className="whitespace-nowrap">Penyusun Visual</span>
           </button>
           <button
             type="button"
             onClick={() => setMode('code')}
-            className={`px-2.5 py-1 rounded font-medium flex items-center gap-1 transition-all ${
+            className={`h-full px-2 rounded-md border transition-all flex items-center justify-center gap-1.5 cursor-pointer min-w-0 ${
               mode === 'code'
-                ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-2xs font-semibold'
-                : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+                ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-semibold'
+                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
             }`}
           >
-            <Code2 className="w-3 h-3" />
-            <span>Ekspresi Teks</span>
+            <Code2 className="w-3.5 h-3.5 shrink-0" />
+            <span className="whitespace-nowrap">Ekspresi Teks</span>
           </button>
         </div>
 
-        {/* Syntax status */}
+        {/* Syntax status placed underneath */}
         {hasRule && (
-          <span
-            className={`text-[10px] flex items-center gap-1 px-1.5 py-0.5 rounded font-mono ${
-              syntaxValidation.isValid
-                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
-                : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400'
-            }`}
-          >
-            {syntaxValidation.isValid ? (
-              <>
-                <CheckCircle2 className="w-3 h-3" />
-                <span>Valid</span>
-              </>
-            ) : (
-              <>
-                <AlertCircle className="w-3 h-3" />
-                <span>Error</span>
-              </>
-            )}
-          </span>
+          <div className="flex items-center justify-between text-[11px] pt-0.5">
+            <span className="text-zinc-400">Status Sintaks:</span>
+            <span
+              className={`px-2 py-0.5 rounded font-mono text-[11px] ${
+                syntaxValidation.isValid
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/50'
+                  : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400 border border-red-200/50'
+              }`}
+            >
+              {syntaxValidation.isValid ? 'Valid' : 'Tidak Valid'}
+            </span>
+          </div>
         )}
       </div>
 
@@ -492,12 +478,11 @@ export const StandaloneConditionEditor: React.FC<StandaloneConditionEditorProps>
 
           {/* Generated Expression Preview */}
           {expression.trim() && (
-            <div className="p-2 rounded-lg bg-zinc-900 text-zinc-200 dark:bg-black/60 font-mono text-[11px] overflow-x-auto border border-zinc-800">
-              <div className="text-[9px] uppercase tracking-wider text-zinc-500 mb-1 flex items-center gap-1 font-sans font-semibold">
-                <Code2 className="w-3 h-3 text-[#e86f32]" />
-                <span>Ekspresi Dihasilkan:</span>
+            <div className="p-2.5 rounded-lg bg-zinc-900 text-zinc-200 dark:bg-black/60 font-mono text-xs border border-zinc-800 max-w-full overflow-hidden">
+              <div className="text-[11px] uppercase tracking-wider text-zinc-400 mb-1 font-sans font-semibold">
+                Ekspresi Dihasilkan:
               </div>
-              <code className="text-emerald-400 break-all">{expression}</code>
+              <code className="text-emerald-400 break-all block leading-relaxed">{expression}</code>
             </div>
           )}
         </div>
@@ -513,7 +498,7 @@ export const StandaloneConditionEditor: React.FC<StandaloneConditionEditorProps>
           />
 
           {syntaxValidation.error && (
-            <div className="text-[11px] text-red-500 flex items-center gap-1">
+            <div className="text-xs text-red-500 flex items-center gap-1">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
               <span>{syntaxValidation.error}</span>
             </div>
@@ -521,7 +506,7 @@ export const StandaloneConditionEditor: React.FC<StandaloneConditionEditorProps>
 
           {/* Fast variable inserter */}
           <div>
-            <span className="text-[10px] text-zinc-400 block mb-1">
+            <span className="text-xs text-zinc-400 block mb-1">
               Klik untuk menyisipkan variabel pertanyaan:
             </span>
             <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto">
@@ -533,7 +518,7 @@ export const StandaloneConditionEditor: React.FC<StandaloneConditionEditorProps>
                     const toInsert = `{${el.name}}`;
                     handleRawCodeChange(rawCode ? `${rawCode} ${toInsert}` : toInsert);
                   }}
-                  className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-[#fcf4f2] hover:text-[#e86f32] dark:hover:bg-[#e86f32]/20 transition-colors"
+                  className="text-xs font-mono px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-[#fcf4f2] hover:text-[#e86f32] dark:hover:bg-[#e86f32]/20 transition-colors"
                   title={`${el.title || el.name}`}
                 >
                   &#123;{el.name}&#125;
@@ -665,57 +650,55 @@ const ConditionGroupTree: React.FC<{
       } space-y-2.5`}
     >
       {/* Group Header: Conjunction Selector */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
+      <div className="space-y-1.5 pb-1.5 border-b border-zinc-200/60 dark:border-zinc-800/60">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="text-zinc-500 dark:text-zinc-400 font-medium">Hubungkan dengan:</span>
           {isNested && (
-            <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] flex items-center gap-1">
-              <Layers className="w-2.5 h-2.5" />
-              <span>Grup Bersarang</span>
-            </span>
-          )}
-
-          <div className="flex items-center gap-1 text-[11px] text-zinc-600 dark:text-zinc-300">
-            <span className="text-zinc-400">Hubungkan dengan:</span>
-            <div className="inline-flex rounded-md bg-zinc-200/90 dark:bg-zinc-700 p-0.5 text-[10px]">
-              <button
-                type="button"
-                onClick={() => handleConjunctionChange('and')}
-                className={`px-2 py-0.5 rounded font-bold transition-all ${
-                  group.conjunction === 'and'
-                    ? 'bg-[#e86f32] text-white shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900'
-                }`}
-                title="Semua kondisi dalam grup ini harus bernilai BENAR"
-              >
-                AND (Semua)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleConjunctionChange('or')}
-                className={`px-2 py-0.5 rounded font-bold transition-all ${
-                  group.conjunction === 'or'
-                    ? 'bg-amber-600 text-white shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900'
-                }`}
-                title="Cukup salah satu kondisi dalam grup ini bernilai BENAR"
-              >
-                OR (Salah Satu)
-              </button>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] shrink-0">
+                Grup Bersarang
+              </span>
+              {onDeleteGroup && (
+                <button
+                  type="button"
+                  onClick={onDeleteGroup}
+                  className="text-xs text-zinc-400 hover:text-red-500 p-1 rounded hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0"
+                  title="Hapus grup kondisi bersarang ini"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Delete Group button if nested */}
-        {isNested && onDeleteGroup && (
+        {/* Centered AND / OR Switcher Tabs */}
+        <div className="grid grid-cols-2 h-7 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5 bg-transparent text-xs font-medium gap-0.5 w-full">
           <button
             type="button"
-            onClick={onDeleteGroup}
-            className="text-[10px] text-zinc-400 hover:text-red-500 p-1 rounded hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
-            title="Hapus grup kondisi bersarang ini"
+            onClick={() => handleConjunctionChange('and')}
+            className={`h-full px-2 rounded-md border text-[11px] transition-all flex items-center justify-center cursor-pointer min-w-0 ${
+              group.conjunction === 'and'
+                ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
+            }`}
+            title="Semua kondisi dalam grup ini harus bernilai BENAR"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <span>AND (Semua)</span>
           </button>
-        )}
+          <button
+            type="button"
+            onClick={() => handleConjunctionChange('or')}
+            className={`h-full px-2 rounded-md border text-[11px] transition-all flex items-center justify-center cursor-pointer min-w-0 ${
+              group.conjunction === 'or'
+                ? 'border-[#e86f32]/50 bg-[#e86f32]/10 text-[#e86f32] dark:text-[#f2854b] font-bold'
+                : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 bg-transparent'
+            }`}
+            title="Cukup salah satu kondisi dalam grup ini bernilai BENAR"
+          >
+            <span>OR (Salah Satu)</span>
+          </button>
+        </div>
       </div>
 
       {/* Conditions list */}
@@ -748,14 +731,13 @@ const ConditionGroupTree: React.FC<{
         })}
       </div>
 
-      {/* Group Action Buttons */}
-      <div className="flex items-center gap-2 pt-1 border-t border-zinc-200/60 dark:border-zinc-700/60">
+      {/* Group Action Buttons: strictly 1 row (1 baris), text fully visible */}
+      <div className={`grid ${depth < 2 ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5 pt-1.5 border-t border-zinc-200/60 dark:border-zinc-700/60 w-full`}>
         <button
           type="button"
           onClick={handleAddRule}
-          className="text-[10px] font-semibold px-2 py-1 rounded bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] hover:bg-[#f7d3c2]/40 flex items-center gap-1 transition-colors"
+          className="h-8 px-1.5 rounded-md bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] hover:bg-[#f7d3c2]/40 text-[10.5px] font-semibold transition-colors cursor-pointer flex items-center justify-center text-center whitespace-nowrap min-w-0"
         >
-          <Plus className="w-3 h-3" />
           <span>Tambah Kondisi</span>
         </button>
 
@@ -763,10 +745,9 @@ const ConditionGroupTree: React.FC<{
           <button
             type="button"
             onClick={handleAddNestedGroup}
-            className="text-[10px] font-semibold px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-600 flex items-center gap-1 transition-colors"
+            className="h-8 px-1.5 rounded-md bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-600 text-[10.5px] font-semibold transition-colors cursor-pointer flex items-center justify-center text-center whitespace-nowrap min-w-0"
             title="Buat grup bertingkat dengan operator AND / OR terpisah"
           >
-            <Layers className="w-3 h-3 text-amber-500" />
             <span>Tambah Sub-Grup</span>
           </button>
         )}
@@ -808,122 +789,135 @@ const ConditionRuleRow: React.FC<{
   const isUnaryOperator = rule.operator === 'empty' || rule.operator === 'notempty';
 
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700/80 shadow-2xs">
-      {/* 1. Target Question Selector */}
-      <div className="flex-1 min-w-[110px]">
-        <select
-          value={rule.field}
-          onChange={(e) => {
-            const nextField = e.target.value;
-            const newTarget = availableElements.find((el) => el.name === nextField);
-            // Default value adjustment
-            let nextVal: string | number | boolean = '';
-            if (newTarget?.type === 'boolean') nextVal = true;
-            onChange({
-              ...rule,
-              field: nextField,
-              value: nextVal,
-            });
-          }}
-          className="w-full text-xs px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
-        >
-          <option value="" disabled>
-            -- Pilih Pertanyaan --
-          </option>
-          {availableElements.map((el) => (
-            <option key={el.id} value={el.name}>
-              {el.title ? `${el.title} (#${el.name})` : `#${el.name}`}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* 2. Operator Selector */}
-      <div className="w-full sm:w-36">
-        <select
-          value={rule.operator}
-          onChange={(e) => {
-            const op = e.target.value as LogicOperator;
-            onChange({
-              ...rule,
-              operator: op,
-            });
-          }}
-          className="w-full text-xs px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
-        >
-          {OPERATOR_LABELS.map((item) => (
-            <option key={item.op} value={item.op} title={item.desc}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* 3. Comparison Value Input */}
-      <div className="flex-1 min-w-[100px]">
-        {isUnaryOperator ? (
-          <div className="px-2 py-1.5 text-[11px] text-zinc-400 italic bg-zinc-50 dark:bg-zinc-800/40 rounded border border-dashed border-zinc-200 dark:border-zinc-700">
-            (Tanpa nilai pembanding)
-          </div>
-        ) : isBooleanTarget ? (
+    <div className="flex flex-col gap-1.5 p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700/80 shadow-2xs w-full max-w-full overflow-hidden">
+      {/* 1. Target Question Selector & Delete Action Row */}
+      <div className="flex items-center gap-1.5 w-full min-w-0">
+        <div className="flex-1 min-w-0 relative">
           <select
-            value={String(rule.value)}
-            onChange={(e) => onChange({ ...rule, value: e.target.value === 'true' })}
-            className="w-full text-xs px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
+            value={rule.field}
+            onChange={(e) => {
+              const nextField = e.target.value;
+              const newTarget = availableElements.find((el) => el.name === nextField);
+              // Default value adjustment
+              let nextVal: string | number | boolean = '';
+              if (newTarget?.type === 'boolean') nextVal = true;
+              onChange({
+                ...rule,
+                field: nextField,
+                value: nextVal,
+              });
+            }}
+            className="w-full text-xs pl-2.5 pr-8 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32] truncate appearance-none cursor-pointer"
           >
-            <option value="true">
-              {(targetElement as BooleanQuestionElement).labelTrue || 'Ya (True)'}
+            <option value="" disabled>
+              -- Pilih Pertanyaan --
             </option>
-            <option value="false">
-              {(targetElement as BooleanQuestionElement).labelFalse || 'Tidak (False)'}
-            </option>
-          </select>
-        ) : targetChoices.length > 0 ? (
-          <select
-            value={String(rule.value || '')}
-            onChange={(e) => onChange({ ...rule, value: e.target.value })}
-            className="w-full text-xs px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
-          >
-            <option value="">-- Pilih Pilihan Jawaban --</option>
-            {targetChoices.map((c) => (
-              <option key={c.id || c.value} value={c.value}>
-                {c.label || c.value}
+            {availableElements.map((el) => (
+              <option key={el.id} value={el.name}>
+                {el.title ? `${el.title} (#${el.name})` : `#${el.name}`}
               </option>
             ))}
           </select>
-        ) : isNumericTarget ? (
-          <input
-            type="number"
-            value={rule.value !== undefined ? String(rule.value) : ''}
-            onChange={(e) =>
-              onChange({
-                ...rule,
-                value: e.target.value === '' ? '' : Number(e.target.value),
-              })
-            }
-            placeholder="Nilai angka..."
-            className="w-full text-xs px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
-          />
-        ) : (
-          <input
-            type="text"
-            value={rule.value !== undefined ? String(rule.value) : ''}
-            onChange={(e) => onChange({ ...rule, value: e.target.value })}
-            placeholder="Tuliskan nilai jawaban..."
-            className="w-full text-xs px-2 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
-          />
-        )}
+          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
+
+        {/* Delete Action */}
+        <button
+          type="button"
+          onClick={onDelete}
+          className="p-1.5 text-zinc-400 hover:text-red-500 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0"
+          title="Hapus baris kondisi ini"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
       </div>
 
-      {/* 4. Delete Action */}
-      <button
-        type="button"
-        onClick={onDelete}
-        className="p-1.5 text-zinc-400 hover:text-red-500 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0 self-end sm:self-auto"
-        title="Hapus baris kondisi ini"
-      >
-        <Trash2 className="w-3.5 h-3.5" />
-      </button>
+      {/* 2. Operator Selector & 3. Comparison Value Row */}
+      <div className="grid grid-cols-2 gap-1.5 w-full min-w-0">
+        {/* Operator Selector */}
+        <div className="min-w-0 relative">
+          <select
+            value={rule.operator}
+            onChange={(e) => {
+              const op = e.target.value as LogicOperator;
+              onChange({
+                ...rule,
+                operator: op,
+              });
+            }}
+            className="w-full text-xs pl-2.5 pr-8 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32] truncate appearance-none cursor-pointer"
+          >
+            {OPERATOR_LABELS.map((item) => (
+              <option key={item.op} value={item.op} title={item.desc}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
+
+        {/* Comparison Value Input */}
+        <div className="min-w-0">
+          {isUnaryOperator ? (
+            <div className="px-2 py-1.5 text-xs text-zinc-400 italic bg-zinc-50 dark:bg-zinc-800/40 rounded-lg border border-dashed border-zinc-200 dark:border-zinc-700 truncate">
+              (Tanpa nilai pembanding)
+            </div>
+          ) : isBooleanTarget ? (
+            <div className="relative">
+              <select
+                value={String(rule.value)}
+                onChange={(e) => onChange({ ...rule, value: e.target.value === 'true' })}
+                className="w-full text-xs pl-2.5 pr-8 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32] truncate appearance-none cursor-pointer"
+              >
+                <option value="true">
+                  {(targetElement as BooleanQuestionElement).labelTrue || 'Ya (True)'}
+                </option>
+                <option value="false">
+                  {(targetElement as BooleanQuestionElement).labelFalse || 'Tidak (False)'}
+                </option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+          ) : targetChoices.length > 0 ? (
+            <div className="relative">
+              <select
+                value={String(rule.value || '')}
+                onChange={(e) => onChange({ ...rule, value: e.target.value })}
+                className="w-full text-xs pl-2.5 pr-8 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32] truncate appearance-none cursor-pointer"
+              >
+                <option value="">-- Pilih Jawaban --</option>
+                {targetChoices.map((c) => (
+                  <option key={c.id || c.value} value={c.value}>
+                    {c.label || c.value}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+          ) : isNumericTarget ? (
+            <input
+              type="number"
+              value={rule.value !== undefined ? String(rule.value) : ''}
+              onChange={(e) =>
+                onChange({
+                  ...rule,
+                  value: e.target.value === '' ? '' : Number(e.target.value),
+                })
+              }
+              placeholder="Nilai angka..."
+              className="w-full text-xs px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
+            />
+          ) : (
+            <input
+              type="text"
+              value={rule.value !== undefined ? String(rule.value) : ''}
+              onChange={(e) => onChange({ ...rule, value: e.target.value })}
+              placeholder="Tuliskan nilai..."
+              className="w-full text-xs px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
+            />
+          )}
+        </div>
+      </div>
     </div>
   );
 };

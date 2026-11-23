@@ -142,6 +142,8 @@ export interface PageBranchRule {
   expressionGroup?: LogicConditionGroup;
 }
 
+export type MaskType = 'none' | 'currency' | 'nik' | 'phone' | 'pattern';
+
 export interface BaseQuestionElement {
   id: string;
   name: string; // Unique key identifier (used in answers object & logic expression: {name})
@@ -150,6 +152,8 @@ export interface BaseQuestionElement {
   description?: string;
   placeholder?: string;
   isRequired: boolean;
+  startWithNewLine?: boolean; // Layout: true = new row, false = same row with previous question (multi-column)
+  width?: string; // Optional custom width (e.g. '50%', '33%')
   visibleIf?: string; // String expression: e.g. "{pekerjaan} = 'PNS' and {umur} >= 25"
   enableIf?: string; // Read-only / active expression
   requiredIf?: string; // Dynamic mandatory expression
@@ -167,6 +171,10 @@ export interface TextQuestionElement extends BaseQuestionElement {
   type: 'text' | 'textarea';
   inputType?: 'text' | 'email' | 'tel' | 'date' | 'time' | 'password';
   maxLength?: number;
+  maskType?: MaskType;
+  maskPattern?: string;
+  currencyPrefix?: string;
+  saveMaskedValue?: boolean;
 }
 
 export interface NumberQuestionElement extends BaseQuestionElement {
@@ -418,6 +426,7 @@ export interface SurveyCalculatedValue {
 
 export type SurveyThemeName =
   | 'orange'
+  | 'blue'
   | 'indigo'
   | 'emerald'
   | 'violet'

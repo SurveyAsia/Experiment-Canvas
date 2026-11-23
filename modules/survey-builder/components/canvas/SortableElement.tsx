@@ -14,15 +14,13 @@ import {
   Layers,
   Plus,
   X,
-  Asterisk,
-  Eye,
-  Lock,
-  Braces,
-  SkipForward,
+  Columns2,
+  ChevronDown,
 } from 'lucide-react';
 import {
   SurveyElement,
   QuestionType,
+  TextQuestionElement,
   ChoiceQuestionElement,
   RatingQuestionElement,
   MatrixQuestionElement,
@@ -45,6 +43,7 @@ import {
 } from '@/modules/survey-builder/store/useBuilderStore';
 import { VariablePipingDropdown } from '../inspector/VariablePipingDropdown';
 import { extractPipedVariables } from '@/lib/expression-engine/textPiping';
+import { getBorderRadiusClass } from '@/modules/survey-builder/utils/themeStyles';
 
 interface SortableElementProps {
   element: SurveyElement;
@@ -55,34 +54,34 @@ interface SortableElementProps {
 
 const QUESTION_TYPE_OPTIONS: { type: QuestionType; label: string }[] = [
   // Teks & Angka
-  { type: 'text', label: 'Single-Line Input (Text)' },
-  { type: 'textarea', label: 'Long Text (Comment)' },
-  { type: 'number', label: 'Angka (Number)' },
-  { type: 'multipletext', label: 'Multiple Textboxes' },
+  { type: 'text', label: 'Teks Singkat' },
+  { type: 'textarea', label: 'Paragraf' },
+  { type: 'number', label: 'Angka' },
+  { type: 'multipletext', label: 'Teks Ganda' },
   { type: 'slider', label: 'Slider' },
   // Pilihan & Skala
-  { type: 'radio', label: 'Radio Button Group' },
-  { type: 'checkbox', label: 'Checkboxes' },
+  { type: 'radio', label: 'Pilihan Tunggal' },
+  { type: 'checkbox', label: 'Kotak Centang' },
   { type: 'dropdown', label: 'Dropdown' },
-  { type: 'tagbox', label: 'Tagbox (Multi-Select)' },
-  { type: 'boolean', label: 'Yes/No (Boolean)' },
-  { type: 'rating', label: 'Rating Scale' },
-  { type: 'imagepicker', label: 'Image Picker' },
-  { type: 'ranking', label: 'Ranking' },
+  { type: 'tagbox', label: 'Tagbox' },
+  { type: 'boolean', label: 'Ya / Tidak' },
+  { type: 'rating', label: 'Rating' },
+  { type: 'imagepicker', label: 'Pemilih Gambar' },
+  { type: 'ranking', label: 'Peringkat' },
   // Matriks
-  { type: 'matrix', label: 'Single-Select Matrix' },
-  { type: 'matrixdropdown', label: 'Multi-Select Matrix' },
-  { type: 'matrixdynamic', label: 'Dynamic Matrix' },
+  { type: 'matrix', label: 'Matriks Tunggal' },
+  { type: 'matrixdropdown', label: 'Matriks Ganda' },
+  { type: 'matrixdynamic', label: 'Matriks Dinamis' },
   // Kontainer
-  { type: 'panel', label: 'Panel (Grup)' },
-  { type: 'paneldynamic', label: 'Dynamic Panel' },
+  { type: 'panel', label: 'Panel Grup' },
+  { type: 'paneldynamic', label: 'Panel Dinamis' },
   // Khusus & Presentasi
-  { type: 'file', label: 'File Upload' },
-  { type: 'signaturepad', label: 'Signature Pad' },
-  { type: 'expression', label: 'Expression (Kalkulasi)' },
-  { type: 'html', label: 'HTML (Teks Berformat)' },
-  { type: 'image', label: 'Image (Gambar Statis)' },
-  { type: 'region_hierarchy', label: 'Hierarki Wilayah (EMSIFA)' },
+  { type: 'file', label: 'Unggah Berkas' },
+  { type: 'signaturepad', label: 'Tanda Tangan' },
+  { type: 'expression', label: 'Hasil Rumus' },
+  { type: 'html', label: 'Teks HTML' },
+  { type: 'image', label: 'Gambar Statis' },
+  { type: 'region_hierarchy', label: 'Pilih Wilayah' },
 ];
 
 export const SortableElement: React.FC<SortableElementProps> = ({
@@ -119,15 +118,18 @@ export const SortableElement: React.FC<SortableElementProps> = ({
     transition,
   };
 
+  const radiusClass = getBorderRadiusClass(survey.theme?.borderRadius);
+
   return (
     <div
+      id={`survey-element-${element.id}`}
       ref={setNodeRef}
       style={style}
       onClick={(e) => {
         e.stopPropagation();
         onSelect();
       }}
-      className={`relative group rounded-xl border transition-all cursor-pointer ${
+      className={`relative group ${radiusClass} border transition-all cursor-pointer ${
         isDragging
           ? 'opacity-40 border-dashed border-[#e86f32] z-50 shadow-xl bg-white dark:bg-zinc-900'
           : isSelected
@@ -155,87 +157,121 @@ export const SortableElement: React.FC<SortableElementProps> = ({
               </button>
 
               <span className="text-xs font-bold text-[#e86f32] font-mono">
-                Q{index + 1}.
+                {index + 1}.
               </span>
 
               {/* Type Switcher Dropdown */}
-              <select
-                value={element.type}
-                onChange={(e) => changeElementType(element.id, e.target.value as QuestionType)}
-                className="text-xs font-medium px-2 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] cursor-pointer shadow-2xs"
-              >
-                {QUESTION_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt.type} value={opt.type}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <div className="relative inline-flex items-center">
+                <select
+                  value={element.type}
+                  onChange={(e) => changeElementType(element.id, e.target.value as QuestionType)}
+                  className="text-xs font-medium pl-2.5 pr-7 py-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] cursor-pointer shadow-2xs appearance-none"
+                >
+                  {QUESTION_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.type} value={opt.type}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-zinc-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+              </div>
 
               {/* Wajib Diisi (Required) Toggle */}
               {element.type !== 'html' && element.type !== 'image' && (
                 <button
                   type="button"
                   onClick={() => updateElement(element.id, { isRequired: !element.isRequired })}
-                  className={`flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-md transition-all border ${
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-md transition-all border ${
                     element.isRequired
                       ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/50'
                       : 'bg-zinc-50 dark:bg-zinc-800/60 text-zinc-400 border-zinc-200 dark:border-zinc-700 hover:text-zinc-600'
                   }`}
                   title="Wajibkan responden menjawab pertanyaan ini"
                 >
-                  <Asterisk className="w-3 h-3" />
                   <span>Wajib Diisi</span>
                 </button>
+              )}
+
+              {/* Multi-Column / startWithNewLine Toggle */}
+              {index > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateElement(element.id, {
+                      startWithNewLine: element.startWithNewLine === false ? true : false,
+                    })
+                  }
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-md transition-all border flex items-center gap-1.5 cursor-pointer ${
+                    element.startWithNewLine === false
+                      ? 'bg-[#fcf4f2] dark:bg-[#e86f32]/15 text-[#e86f32] border-[#f7d3c2] dark:border-[#e86f32]/30 shadow-2xs'
+                      : 'bg-zinc-50 dark:bg-zinc-800/60 text-zinc-500 border-zinc-200 dark:border-zinc-700 hover:text-zinc-700'
+                  }`}
+                  title={
+                    element.startWithNewLine === false
+                      ? 'Saat ini: Sejajar dengan soal sebelumnya (Klik untuk mulai baris baru)'
+                      : 'Jadikan sejajar berdampingan dengan soal sebelumnya (Multi-Kolom)'
+                  }
+                >
+                  <Columns2 className="w-3.5 h-3.5" />
+                  <span>{element.startWithNewLine === false ? 'Kolom Sejajar' : 'Jadikan Kolom'}</span>
+                </button>
+              )}
+
+              {/* Masking Badge for Text Questions */}
+              {element.type === 'text' && (element as TextQuestionElement).maskType && (element as TextQuestionElement).maskType !== 'none' && (
+                <span
+                  className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-900/40"
+                  title="Format input otomatis aktif"
+                >
+                  <span>
+                    Mask: {(element as TextQuestionElement).maskType === 'currency' ? 'Rupiah' : (element as TextQuestionElement).maskType === 'nik' ? 'NIK 16 Digit' : (element as TextQuestionElement).maskType === 'phone' ? 'Telepon' : 'Pola'}
+                  </span>
+                </span>
               )}
 
               {/* Logic Badges (visibleIf, enableIf, requiredIf) */}
               {element.visibleIf && (
                 <span
-                  className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fcf4f2] dark:bg-[#e86f32]/10 text-[#e86f32] flex items-center gap-1 border border-[#f7d3c2] dark:border-[#e86f32]/30"
+                  className="text-xs font-mono px-2 py-0.5 rounded bg-[#fcf4f2] dark:bg-[#e86f32]/10 text-[#e86f32] border border-[#f7d3c2] dark:border-[#e86f32]/30"
                   title={`Logika Tampil (visibleIf): ${element.visibleIf}`}
                 >
-                  <Eye className="w-3 h-3 text-[#e86f32]" />
-                  <span className="max-w-[110px] truncate">{element.visibleIf}</span>
+                  <span className="break-all whitespace-normal">Tampil: {element.visibleIf}</span>
                 </span>
               )}
 
               {element.enableIf && (
                 <span
-                  className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 flex items-center gap-1 border border-amber-200/60 dark:border-amber-900/40"
+                  className="text-xs font-mono px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-900/40"
                   title={`Logika Aktif / Kunci (enableIf): ${element.enableIf}`}
                 >
-                  <Lock className="w-3 h-3 text-amber-500" />
-                  <span className="max-w-[110px] truncate">{element.enableIf}</span>
+                  <span className="break-all whitespace-normal">Kunci: {element.enableIf}</span>
                 </span>
               )}
 
               {element.requiredIf && (
                 <span
-                  className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 flex items-center gap-1 border border-rose-200/60 dark:border-rose-900/40"
+                  className="text-xs font-mono px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900/40"
                   title={`Wajib Bersyarat (requiredIf): ${element.requiredIf}`}
                 >
-                  <Asterisk className="w-3 h-3 text-rose-500" />
-                  <span className="max-w-[110px] truncate">{element.requiredIf}</span>
+                  <span className="break-all whitespace-normal">Wajib: {element.requiredIf}</span>
                 </span>
               )}
 
               {pipedVars.length > 0 && (
                 <span
-                  className="text-[10px] font-mono px-2 py-0.5 rounded bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-400 flex items-center gap-1 border border-violet-200/60 dark:border-violet-900/40"
+                  className="text-xs font-mono px-2 py-0.5 rounded bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-400 border border-violet-200/60 dark:border-violet-900/40"
                   title={`Piping dinamis aktif dari variabel: ${pipedVars.join(', ')}`}
                 >
-                  <Braces className="w-3 h-3 text-violet-500" />
-                  <span className="max-w-[120px] truncate">{pipedVars.join(', ')}</span>
+                  <span className="break-all whitespace-normal">Piping: {pipedVars.join(', ')}</span>
                 </span>
               )}
 
               {skipTrigger && 'gotoName' in skipTrigger && (
                 <span
-                  className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 flex items-center gap-1 border border-blue-200/60 dark:border-blue-900/40"
+                  className="text-xs font-mono px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200/60 dark:border-blue-900/40"
                   title={`Lompat ke #${skipTrigger.gotoName} jika: ${skipTrigger.expression}`}
                 >
-                  <SkipForward className="w-3 h-3 text-blue-500" />
-                  <span className="max-w-[120px] truncate">Lompat → #{skipTrigger.gotoName}</span>
+                  <span className="break-all whitespace-normal">Lompat → #{skipTrigger.gotoName}</span>
                 </span>
               )}
             </div>
@@ -244,7 +280,10 @@ export const SortableElement: React.FC<SortableElementProps> = ({
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => duplicateElement(element.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  duplicateElement(element.id);
+                }}
                 className="p-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
                 title="Duplikasi Pertanyaan"
               >
@@ -252,7 +291,10 @@ export const SortableElement: React.FC<SortableElementProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => removeElement(element.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  removeElement(element.id);
+                }}
                 className="p-1.5 rounded-md hover:bg-red-50 dark:hover:bg-red-950/40 text-zinc-400 hover:text-red-600 transition-colors"
                 title="Hapus Pertanyaan"
               >
@@ -274,35 +316,50 @@ export const SortableElement: React.FC<SortableElementProps> = ({
               >
                 <GripVertical className="w-4 h-4" />
               </button>
-              <span className="text-xs font-bold text-zinc-400 font-mono">Q{index + 1}.</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-400">
+              <span className="text-xs font-bold text-zinc-400 font-mono">{index + 1}.</span>
+              <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-400">
                 #{element.name}
               </span>
+              {element.startWithNewLine === false && (
+                <span
+                  className="text-xs font-mono px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200/60 dark:border-blue-900/40 flex items-center gap-1"
+                  title="Ditampilkan berdampingan dengan soal sebelumnya dalam 1 baris (Multi-Kolom)"
+                >
+                  <Columns2 className="w-3 h-3" />
+                  <span>Kolom</span>
+                </span>
+              )}
+              {element.type === 'text' && (element as TextQuestionElement).maskType && (element as TextQuestionElement).maskType !== 'none' && (
+                <span
+                  className="text-xs font-mono px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-900/40"
+                  title="Format input otomatis aktif"
+                >
+                  <span>
+                    Mask: {(element as TextQuestionElement).maskType === 'currency' ? 'Rp' : (element as TextQuestionElement).maskType === 'nik' ? 'NIK' : (element as TextQuestionElement).maskType === 'phone' ? 'Telp' : 'Pola'}
+                  </span>
+                </span>
+              )}
               {element.visibleIf && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#fcf4f2] dark:bg-[#e86f32]/10 text-[#e86f32] flex items-center gap-1 border border-[#f7d3c2] dark:border-[#e86f32]/30" title={`Logika Tampil: ${element.visibleIf}`}>
-                  <Eye className="w-3 h-3 text-[#e86f32]" />
-                  <span className="max-w-[100px] truncate">{element.visibleIf}</span>
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#fcf4f2] dark:bg-[#e86f32]/10 text-[#e86f32] border border-[#f7d3c2] dark:border-[#e86f32]/30" title={`Logika Tampil: ${element.visibleIf}`}>
+                  <span className="break-all whitespace-normal">Tampil: {element.visibleIf}</span>
                 </span>
               )}
               {element.enableIf && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 flex items-center gap-1 border border-amber-200/60 dark:border-amber-900/40" title={`Logika Kunci: ${element.enableIf}`}>
-                  <Lock className="w-3 h-3 text-amber-500" />
-                  <span className="max-w-[100px] truncate">{element.enableIf}</span>
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-900/40" title={`Logika Kunci: ${element.enableIf}`}>
+                  <span className="break-all whitespace-normal">Kunci: {element.enableIf}</span>
                 </span>
               )}
               {element.requiredIf && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 flex items-center gap-1 border border-rose-200/60 dark:border-rose-900/40" title={`Wajib Bersyarat: ${element.requiredIf}`}>
-                  <Asterisk className="w-3 h-3 text-rose-500" />
-                  <span className="max-w-[100px] truncate">{element.requiredIf}</span>
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900/40" title={`Wajib Bersyarat: ${element.requiredIf}`}>
+                  <span className="break-all whitespace-normal">Wajib: {element.requiredIf}</span>
                 </span>
               )}
               {pipedVars.length > 0 && (
                 <span
-                  className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-400 flex items-center gap-1 border border-violet-200/60 dark:border-violet-900/40"
+                  className="text-xs font-mono px-1.5 py-0.5 rounded bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-400 border border-violet-200/60 dark:border-violet-900/40"
                   title={`Piping aktif dari: ${pipedVars.join(', ')}`}
                 >
-                  <Braces className="w-2.5 h-2.5 text-violet-500" />
-                  <span className="max-w-[100px] truncate">{pipedVars.join(', ')}</span>
+                  <span className="break-all whitespace-normal">Piping: {pipedVars.join(', ')}</span>
                 </span>
               )}
             </div>
@@ -336,45 +393,50 @@ export const SortableElement: React.FC<SortableElementProps> = ({
 
         {/* Question Title & Description (Directly Editable Always) */}
         <div className="mt-1 space-y-1.5" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center gap-1.5">
-            <input
-              type="text"
-              value={element.title}
-              onFocus={onSelect}
-              onChange={(e) => updateElement(element.id, { title: e.target.value })}
-              placeholder="Ketik pertanyaan Anda di sini..."
-              className={`w-full text-sm font-semibold px-2 py-1 -ml-1 rounded-md transition-all ${
-                isSelected
-                  ? 'border border-[#f7d3c2] dark:border-[#e86f32]/40 bg-[#fcf4f2]/30 dark:bg-[#e86f32]/10 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32] focus:bg-white dark:focus:bg-zinc-850'
-                  : 'border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-100'
-              }`}
-            />
-            {isSelected && (
-              <VariablePipingDropdown
-                currentElementId={element.id}
-                size="xs"
-                onSelectVariable={(token) => {
-                  const current = element.title || '';
-                  updateElement(element.id, { title: current ? `${current} ${token}` : token });
-                }}
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex-1 min-w-0 flex items-start">
+              <textarea
+                rows={Math.max(1, Math.ceil((element.title?.length || 0) / 45))}
+                value={element.title}
+                onFocus={onSelect}
+                onChange={(e) => updateElement(element.id, { title: e.target.value })}
+                placeholder="Ketik pertanyaan Anda di sini..."
+                className={`flex-1 min-w-0 text-sm font-semibold px-2 py-1 -ml-1 rounded-md resize-none transition-all leading-snug break-words whitespace-normal no-scrollbar overflow-hidden ${
+                  isSelected
+                    ? 'border border-[#f7d3c2] dark:border-[#e86f32]/40 bg-[#fcf4f2]/30 dark:bg-[#e86f32]/10 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#e86f32] focus:bg-white dark:focus:bg-zinc-850'
+                    : 'border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-100'
+                }`}
               />
-            )}
-            {element.isRequired && (
-              <span className="text-red-500 font-bold text-sm shrink-0" title="Wajib Diisi">
-                *
-              </span>
+              {element.isRequired && (
+                <span className="text-red-500 font-bold text-sm shrink-0 ml-1 leading-none select-none mt-1" title="Wajib Diisi">
+                  *
+                </span>
+              )}
+            </div>
+
+            {isSelected && (
+              <div className="shrink-0 flex items-center pt-0.5">
+                <VariablePipingDropdown
+                  currentElementId={element.id}
+                  size="sm"
+                  onSelectVariable={(token) => {
+                    const current = element.title || '';
+                    updateElement(element.id, { title: current ? `${current} ${token}` : token });
+                  }}
+                />
+              </div>
             )}
           </div>
 
           {(showDescInput || element.description || isSelected) && (
             <div className="flex items-start gap-1">
               <textarea
-                rows={1}
+                rows={Math.max(1, Math.ceil((element.description?.length || 0) / 60))}
                 value={element.description || ''}
                 onFocus={onSelect}
                 onChange={(e) => updateElement(element.id, { description: e.target.value })}
                 placeholder="Ketik deskripsi / petunjuk pengisian..."
-                className={`flex-1 text-xs px-2 py-1 -ml-1 rounded-md transition-all ${
+                className={`flex-1 text-sm px-2.5 py-1.5 -ml-1 rounded-md resize-none transition-all leading-relaxed break-words whitespace-normal no-scrollbar overflow-hidden ${
                   isSelected
                     ? 'border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/40 text-zinc-600 dark:text-zinc-300 focus:outline-none focus:ring-1 focus:ring-[#e86f32]'
                     : 'border border-transparent hover:border-zinc-200 text-zinc-500 dark:text-zinc-400 bg-transparent'
@@ -387,7 +449,7 @@ export const SortableElement: React.FC<SortableElementProps> = ({
                   className="p-1 text-zinc-400 hover:text-red-500"
                   title="Batalkan deskripsi"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
@@ -397,9 +459,9 @@ export const SortableElement: React.FC<SortableElementProps> = ({
             <button
               type="button"
               onClick={() => setShowDescInput(true)}
-              className="text-[11px] text-zinc-400 hover:text-[#e86f32] dark:hover:text-[#e86f32] font-medium py-0.5 flex items-center gap-1"
+              className="text-xs text-zinc-500 hover:text-[#e86f32] dark:hover:text-[#e86f32] font-medium py-1 px-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-1.5 transition-colors"
             >
-              <Plus className="w-3 h-3" /> Tambah Deskripsi / Sub-judul
+              <Plus className="w-3.5 h-3.5" /> Tambah Deskripsi / Sub-judul
             </button>
           )}
         </div>
@@ -532,7 +594,7 @@ const ElementCanvasEditor: React.FC<{
             <PenTool className="w-4 h-4 text-sky-500" />
             <span>Kanvas Tanda Tangan Aktif (DPI scaling otomatis)</span>
           </div>
-          <span className="text-[10px] text-zinc-400">Atur warna tinta & ukuran di panel kanan</span>
+          <span className="text-xs text-zinc-400">Atur warna tinta & ukuran di panel kanan</span>
         </div>
       );
 
@@ -543,7 +605,7 @@ const ElementCanvasEditor: React.FC<{
             <UploadCloud className="w-4 h-4 text-cyan-500" />
             <span>Area Unggah Berkas (PDF, Gambar, Dokumen)</span>
           </div>
-          <span className="text-[10px] text-zinc-400">Atur batas MB & ekstensi di panel kanan</span>
+          <span className="text-xs text-zinc-400">Atur batas MB & ekstensi di panel kanan</span>
         </div>
       );
 
@@ -567,14 +629,59 @@ const ElementCanvasEditor: React.FC<{
         </div>
       );
 
-    default:
+    case 'text': {
+      const textEl = element as TextQuestionElement;
+      if (textEl.maskType && textEl.maskType !== 'none') {
+        const getMaskPreviewText = () => {
+          if (textEl.maskType === 'currency') return `${textEl.currencyPrefix || 'Rp '}1.500.000`;
+          if (textEl.maskType === 'nik') return '320101-120595-0001 (16 Digit)';
+          if (textEl.maskType === 'phone') return '+62 812-3456-7890';
+          if (textEl.maskType === 'pattern') return textEl.maskPattern || 'Format Kustom';
+          return 'Format aktif';
+        };
+
+        const getMaskBadgeName = () => {
+          if (textEl.maskType === 'currency') return 'Rupiah (Rp)';
+          if (textEl.maskType === 'nik') return 'NIK KTP (16 Digit)';
+          if (textEl.maskType === 'phone') return 'No. Telepon (+62)';
+          if (textEl.maskType === 'pattern') return `Pola (${textEl.maskPattern || ''})`;
+          return '';
+        };
+
+        return (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs px-3 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-zinc-50/70 dark:bg-zinc-800/40 text-zinc-500 font-mono">
+              <span>{textEl.placeholder || getMaskPreviewText()}</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#fcf4f2] text-[#e86f32] border border-[#f7d3c2] dark:bg-[#e86f32]/10 dark:text-[#f2854b] dark:border-[#e86f32]/30 font-sans font-semibold">
+                Format: {getMaskBadgeName()}
+              </span>
+            </div>
+            <p className="text-[10px] text-zinc-400">
+              Format otomatis aktif: responden mengetik angka dan sistem otomatis memformat isian secara real-time.
+            </p>
+          </div>
+        );
+      }
+
       return (
-        <input
-          type="text"
+        <textarea
+          rows={Math.max(1, Math.ceil((element.placeholder?.length || 0) / 50))}
           value={element.placeholder || ''}
           onChange={(e) => onUpdate({ placeholder: e.target.value })}
-          placeholder="Placeholder / Petunjuk isian (misal: 'Ketik jawaban...')"
-          className="w-full text-xs px-3 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
+          placeholder="Petunjuk isian (misal: 'Ketik jawaban...')"
+          className="w-full text-sm px-3 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
+        />
+      );
+    }
+
+    default:
+      return (
+        <textarea
+          rows={Math.max(1, Math.ceil((element.placeholder?.length || 0) / 50))}
+          value={element.placeholder || ''}
+          onChange={(e) => onUpdate({ placeholder: e.target.value })}
+          placeholder="Petunjuk isian (misal: 'Ketik jawaban...')"
+          className="w-full text-sm px-3 py-2 border rounded-lg border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
         />
       );
   }
@@ -629,33 +736,32 @@ const ChoiceCanvasEditor: React.FC<{
               ) : element.type === 'checkbox' ? (
                 <div className="w-3.5 h-3.5 rounded-xs border-2 border-zinc-300 dark:border-zinc-600" />
               ) : element.type === 'ranking' ? (
-                <span className="text-[10px] font-mono text-zinc-400 font-bold">#{idx + 1}</span>
+                <span className="text-xs font-mono text-zinc-400 font-bold">#{idx + 1}</span>
               ) : (
-                <span className="text-[10px] text-zinc-400">{idx + 1}.</span>
+                <span className="text-xs text-zinc-400">{idx + 1}.</span>
               )}
             </div>
 
-            <input
-              type="text"
+            <textarea
+              rows={Math.max(1, Math.ceil((choice.label?.length || 0) / 45))}
               value={choice.label}
               onChange={(e) => handleUpdateChoice(idx, e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
+                if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
                   handleAddChoice();
                 }
               }}
               placeholder={`Pilihan ${idx + 1}`}
-              className="flex-1 text-xs px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] focus:border-[#e86f32]"
+              className="flex-1 text-sm px-3 py-2 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] focus:border-[#e86f32] resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
             />
 
             {choice.visibleIf && (
               <span
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60 rounded font-mono shrink-0"
+                className="inline-flex items-center px-1.5 py-0.5 text-xs bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60 rounded font-mono shrink-0"
                 title={`Tampil jika: ${choice.visibleIf}`}
               >
-                <Eye className="w-3 h-3 text-[#e86f32]" />
-                <span className="truncate max-w-[100px]">{choice.visibleIf}</span>
+                <span className="break-all whitespace-normal">Tampil: {choice.visibleIf}</span>
               </span>
             )}
 
@@ -674,9 +780,8 @@ const ChoiceCanvasEditor: React.FC<{
       </div>
 
       {element.choicesVisibleIf && (
-        <div className="flex items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-2.5 py-1.5 rounded border border-amber-200 dark:border-amber-800/60">
-          <Eye className="w-3.5 h-3.5 shrink-0 text-[#e86f32]" />
-          <span className="truncate">
+        <div className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-2.5 py-1.5 rounded border border-amber-200 dark:border-amber-800/60">
+          <span className="break-all whitespace-normal">
             Formula Pilihan: <code className="font-mono">{element.choicesVisibleIf}</code>
           </span>
         </div>
@@ -701,21 +806,21 @@ const BooleanCanvasEditor: React.FC<{
   return (
     <div className="flex items-center gap-3">
       <div className="flex-1">
-        <label className="block text-[10px] text-zinc-400 mb-0.5">Label Benar / Ya</label>
-        <input
-          type="text"
+        <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Label Benar / Ya</label>
+        <textarea
+          rows={Math.max(1, Math.ceil((element.labelTrue?.length || 0) / 25))}
           value={element.labelTrue || 'Ya'}
           onChange={(e) => onUpdate({ labelTrue: e.target.value })}
-          className="w-full text-xs px-2.5 py-1.5 border rounded-md border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
+          className="w-full text-sm px-3 py-2 border rounded-md border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
         />
       </div>
       <div className="flex-1">
-        <label className="block text-[10px] text-zinc-400 mb-0.5">Label Salah / Tidak</label>
-        <input
-          type="text"
+        <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Label Salah / Tidak</label>
+        <textarea
+          rows={Math.max(1, Math.ceil((element.labelFalse?.length || 0) / 25))}
           value={element.labelFalse || 'Tidak'}
           onChange={(e) => onUpdate({ labelFalse: e.target.value })}
-          className="w-full text-xs px-2.5 py-1.5 border rounded-md border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
+          className="w-full text-sm px-3 py-2 border rounded-md border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
         />
       </div>
     </div>
@@ -764,12 +869,12 @@ const MultipleTextCanvasEditor: React.FC<{
             key={item.id || item.name || `item-${idx}`}
             className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/40 flex items-center gap-2"
           >
-            <input
-              type="text"
+            <textarea
+              rows={Math.max(1, Math.ceil((item.title?.length || 0) / 30))}
               value={item.title}
               onChange={(e) => handleUpdateItem(idx, e.target.value)}
               placeholder="Judul kotak isian..."
-              className="flex-1 text-xs px-2 py-1 border rounded border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 font-medium"
+              className="flex-1 text-sm px-2.5 py-1.5 border rounded border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 font-medium resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
             />
             {items.length > 1 && (
               <button
@@ -823,27 +928,27 @@ const RatingCanvasEditor: React.FC<{
 
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="block text-[10px] text-zinc-400 mb-0.5">Label Nilai Terendah</label>
-          <input
-            type="text"
+          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Label Nilai Terendah</label>
+          <textarea
+            rows={Math.max(1, Math.ceil((config.minRateDescription?.length || 0) / 25))}
             value={config.minRateDescription || ''}
             placeholder="misal: Sangat Buruk"
             onChange={(e) =>
               onUpdate({ ratingConfig: { ...config, minRateDescription: e.target.value } })
             }
-            className="w-full text-xs px-2 py-1 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
+            className="w-full text-sm px-2.5 py-1.5 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
           />
         </div>
         <div>
-          <label className="block text-[10px] text-zinc-400 mb-0.5">Label Nilai Tertinggi</label>
-          <input
-            type="text"
+          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Label Nilai Tertinggi</label>
+          <textarea
+            rows={Math.max(1, Math.ceil((config.maxRateDescription?.length || 0) / 25))}
             value={config.maxRateDescription || ''}
             placeholder="misal: Sangat Baik"
             onChange={(e) =>
               onUpdate({ ratingConfig: { ...config, maxRateDescription: e.target.value } })
             }
-            className="w-full text-xs px-2 py-1 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
+            className="w-full text-sm px-2.5 py-1.5 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
           />
         </div>
       </div>
@@ -859,30 +964,30 @@ const SliderCanvasEditor: React.FC<{
   return (
     <div className="grid grid-cols-3 gap-2">
       <div>
-        <label className="block text-[10px] text-zinc-400 mb-0.5">Nilai Minimum</label>
+        <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Nilai Minimum</label>
         <input
           type="number"
           value={element.min}
           onChange={(e) => onUpdate({ min: Number(e.target.value) || 0 })}
-          className="w-full text-xs px-2 py-1 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono"
+          className="w-full text-sm px-2.5 py-1.5 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono"
         />
       </div>
       <div>
-        <label className="block text-[10px] text-zinc-400 mb-0.5">Nilai Maksimum</label>
+        <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Nilai Maksimum</label>
         <input
           type="number"
           value={element.max}
           onChange={(e) => onUpdate({ max: Number(e.target.value) || 100 })}
-          className="w-full text-xs px-2 py-1 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono"
+          className="w-full text-sm px-2.5 py-1.5 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono"
         />
       </div>
       <div>
-        <label className="block text-[10px] text-zinc-400 mb-0.5">Langkah (Step)</label>
+        <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Langkah (Step)</label>
         <input
           type="number"
           value={element.step}
           onChange={(e) => onUpdate({ step: Number(e.target.value) || 1 })}
-          className="w-full text-xs px-2 py-1 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono"
+          className="w-full text-sm px-2.5 py-1.5 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono"
         />
       </div>
     </div>
@@ -935,33 +1040,32 @@ const ImagePickerCanvasEditor: React.FC<{
               <img src={choice.imageLink} alt={choice.text} className="w-full h-full object-cover" />
               {choice.visibleIf && (
                 <span
-                  className="absolute top-1 left-1 inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] bg-amber-500/90 text-white rounded font-mono shadow-xs"
+                  className="absolute top-1 left-1 inline-flex items-center px-1.5 py-0.5 text-xs bg-amber-500/90 text-white rounded font-mono shadow-xs"
                   title={`Tampil jika: ${choice.visibleIf}`}
                 >
-                  <Eye className="w-2.5 h-2.5" />
-                  <span className="truncate max-w-[80px]">{choice.visibleIf}</span>
+                  <span className="break-all whitespace-normal">Tampil: {choice.visibleIf}</span>
                 </span>
               )}
             </div>
-            <input
-              type="text"
+            <textarea
+              rows={Math.max(1, Math.ceil((choice.text?.length || 0) / 20))}
               value={choice.text}
               onChange={(e) => handleUpdateChoice(idx, e.target.value, choice.imageLink)}
               placeholder="Label opsi..."
-              className="w-full text-[11px] px-1.5 py-1 border rounded border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 font-medium"
+              className="w-full text-sm px-2.5 py-1.5 border rounded border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 font-medium resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
             />
             <input
               type="text"
               value={choice.imageLink}
               onChange={(e) => handleUpdateChoice(idx, choice.text, e.target.value)}
               placeholder="URL Gambar..."
-              className="w-full text-[10px] px-1.5 py-0.5 border rounded border-zinc-200 dark:border-zinc-700 font-mono text-zinc-500"
+              className="w-full text-sm px-2.5 py-1.5 border rounded border-zinc-200 dark:border-zinc-700 font-mono text-zinc-500"
             />
             {choices.length > 1 && (
               <button
                 type="button"
                 onClick={() => handleRemoveChoice(idx)}
-                className="text-[10px] text-red-500 hover:underline block text-right w-full"
+                className="text-xs text-red-500 hover:underline block text-right w-full"
               >
                 Hapus
               </button>
@@ -971,9 +1075,8 @@ const ImagePickerCanvasEditor: React.FC<{
       </div>
 
       {element.choicesVisibleIf && (
-        <div className="flex items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-2.5 py-1.5 rounded border border-amber-200 dark:border-amber-800/60">
-          <Eye className="w-3.5 h-3.5 shrink-0 text-[#e86f32]" />
-          <span className="truncate">
+        <div className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-2.5 py-1.5 rounded border border-amber-200 dark:border-amber-800/60">
+          <span className="break-all whitespace-normal">
             Formula Pilihan Gambar: <code className="font-mono">{element.choicesVisibleIf}</code>
           </span>
         </div>
@@ -1049,11 +1152,11 @@ const MatrixCanvasEditor: React.FC<{
               {columns.map((col, cIdx) => (
                 <th key={col.id || col.value || `col-${cIdx}`} className="py-2 px-2 text-center min-w-[100px]">
                   <div className="flex items-center gap-1">
-                    <input
-                      type="text"
+                    <textarea
+                      rows={Math.max(1, Math.ceil((col.text?.length || 0) / 20))}
                       value={col.text}
                       onChange={(e) => handleUpdateColumn(cIdx, e.target.value)}
-                      className="w-full text-xs font-semibold px-1.5 py-0.5 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-center"
+                      className="w-full text-sm font-semibold px-2 py-1 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-center resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
                     />
                     {columns.length > 1 && (
                       <button
@@ -1074,11 +1177,11 @@ const MatrixCanvasEditor: React.FC<{
               <tr key={row.id || row.value || `row-${rIdx}`}>
                 <td className="py-2 px-3">
                   <div className="flex items-center gap-1.5">
-                    <input
-                      type="text"
+                    <textarea
+                      rows={Math.max(1, Math.ceil((row.text?.length || 0) / 35))}
                       value={row.text}
                       onChange={(e) => handleUpdateRow(rIdx, e.target.value)}
-                      className="w-full text-xs font-medium px-2 py-1 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
+                      className="w-full text-sm font-medium px-2.5 py-1.5 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
                     />
                     {rows.length > 1 && (
                       <button
@@ -1191,11 +1294,11 @@ const MatrixDropdownCanvasEditor: React.FC<{
                 <th key={col.id || col.name || `col-${cIdx}`} className="py-2 px-2 min-w-[130px]">
                   <div className="space-y-1">
                     <div className="flex items-center gap-1">
-                      <input
-                        type="text"
+                      <textarea
+                        rows={Math.max(1, Math.ceil((col.title?.length || 0) / 20))}
                         value={col.title}
                         onChange={(e) => handleUpdateColumn(cIdx, e.target.value, col.cellType)}
-                        className="w-full text-xs font-semibold px-1.5 py-0.5 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
+                        className="w-full text-sm font-semibold px-2 py-1 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
                       />
                       {columns.length > 1 && (
                         <button
@@ -1207,19 +1310,22 @@ const MatrixDropdownCanvasEditor: React.FC<{
                         </button>
                       )}
                     </div>
-                    <select
-                      value={col.cellType}
-                      onChange={(e) =>
-                        handleUpdateColumn(cIdx, col.title, e.target.value as MatrixCellType)
-                      }
-                      className="w-full text-[10px] px-1 py-0.5 border rounded border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800"
-                    >
-                      <option value="dropdown">Dropdown</option>
-                      <option value="text">Teks Singkat</option>
-                      <option value="number">Angka</option>
-                      <option value="checkbox">Checkbox</option>
-                      <option value="rating">Rating</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={col.cellType}
+                        onChange={(e) =>
+                          handleUpdateColumn(cIdx, col.title, e.target.value as MatrixCellType)
+                        }
+                        className="w-full text-xs pl-2.5 pr-7 py-1 border rounded border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 appearance-none cursor-pointer"
+                      >
+                        <option value="dropdown">Dropdown</option>
+                        <option value="text">Teks Singkat</option>
+                        <option value="number">Angka</option>
+                        <option value="checkbox">Checkbox</option>
+                        <option value="rating">Rating</option>
+                      </select>
+                      <ChevronDown className="w-3 h-3 text-zinc-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    </div>
                   </div>
                 </th>
               ))}
@@ -1230,11 +1336,11 @@ const MatrixDropdownCanvasEditor: React.FC<{
               <tr key={row.id || row.value || `row-${rIdx}`}>
                 <td className="py-2 px-3">
                   <div className="flex items-center gap-1.5">
-                    <input
-                      type="text"
+                    <textarea
+                      rows={Math.max(1, Math.ceil((row.text?.length || 0) / 35))}
                       value={row.text}
                       onChange={(e) => handleUpdateRow(rIdx, e.target.value)}
-                      className="w-full text-xs font-medium px-2 py-1 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
+                      className="w-full text-sm font-medium px-2.5 py-1.5 border rounded border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
                     />
                     {rows.length > 1 && (
                       <button
@@ -1249,7 +1355,7 @@ const MatrixDropdownCanvasEditor: React.FC<{
                 </td>
                 {columns.map((col, cIdx) => (
                   <td key={col.id || col.name || `cell-${cIdx}`} className="py-2 px-2">
-                    <div className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px] text-zinc-400 text-center font-mono">
+                    <div className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-xs text-zinc-400 text-center font-mono">
                       {col.cellType}
                     </div>
                   </td>
@@ -1321,11 +1427,11 @@ const MatrixDynamicCanvasEditor: React.FC<{
             key={col.id || col.name || `col-${idx}`}
             className="p-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 flex items-center gap-1.5"
           >
-            <input
-              type="text"
+            <textarea
+              rows={Math.max(1, Math.ceil((col.title?.length || 0) / 20))}
               value={col.title}
               onChange={(e) => handleUpdateColumn(idx, e.target.value)}
-              className="text-xs font-medium px-1.5 py-0.5 border rounded border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 w-28"
+              className="text-sm font-medium px-2 py-1 border rounded border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 w-28 resize-none leading-snug break-words whitespace-normal no-scrollbar overflow-hidden"
             />
             {columns.length > 1 && (
               <button
@@ -1357,13 +1463,13 @@ const HtmlCanvasEditor: React.FC<{
 }> = ({ element, onUpdate }) => {
   return (
     <div className="space-y-1.5">
-      <label className="block text-[11px] text-zinc-400 font-medium">Kode Konten HTML</label>
+      <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Kode Konten HTML</label>
       <textarea
         rows={4}
         value={element.htmlContent || ''}
         onChange={(e) => onUpdate({ htmlContent: e.target.value })}
         placeholder="<div><h3>Judul</h3><p>Teks...</p></div>"
-        className="w-full text-xs font-mono px-3 py-2 border rounded-lg border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
+        className="w-full text-sm font-mono px-3 py-2 border rounded-lg border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] no-scrollbar"
       />
     </div>
   );
@@ -1377,13 +1483,13 @@ const ImageCanvasEditor: React.FC<{
   return (
     <div className="space-y-2">
       <div>
-        <label className="block text-[10px] text-zinc-400 mb-0.5">Tautan / URL Gambar</label>
-        <input
-          type="text"
+        <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Tautan / URL Gambar</label>
+        <textarea
+          rows={Math.max(1, Math.ceil((element.imageLink?.length || 0) / 40))}
           value={element.imageLink || ''}
           onChange={(e) => onUpdate({ imageLink: e.target.value })}
           placeholder="https://images.unsplash.com/..."
-          className="w-full text-xs px-2.5 py-1.5 border rounded-md border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
+          className="w-full text-sm px-2.5 py-1.5 border rounded-md border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 resize-none leading-snug break-all whitespace-normal no-scrollbar overflow-hidden"
         />
       </div>
       {element.imageLink && (
@@ -1403,13 +1509,13 @@ const ExpressionCanvasEditor: React.FC<{
 }> = ({ element, onUpdate }) => {
   return (
     <div className="space-y-1.5">
-      <label className="block text-[11px] text-zinc-400 font-medium">Rumus Perhitungan Ekspresi</label>
-      <input
-        type="text"
+      <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Rumus Perhitungan Ekspresi</label>
+      <textarea
+        rows={Math.max(1, Math.ceil((element.expression?.length || 0) / 40))}
         value={element.expression || ''}
         onChange={(e) => onUpdate({ expression: e.target.value })}
         placeholder="misal: {harga} * {jumlah}"
-        className="w-full text-xs font-mono px-3 py-2 border rounded-lg border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32]"
+        className="w-full text-sm font-mono px-3 py-2 border rounded-lg border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#e86f32] resize-none leading-snug break-all whitespace-normal no-scrollbar overflow-hidden"
       />
     </div>
   );

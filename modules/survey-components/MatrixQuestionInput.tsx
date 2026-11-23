@@ -13,6 +13,7 @@ interface MatrixQuestionInputProps {
   value: MatrixValue;
   onChange: (value: MatrixValue) => void;
   disabled?: boolean;
+  primaryColor?: string;
 }
 
 export const MatrixQuestionInput: React.FC<MatrixQuestionInputProps> = ({
@@ -20,6 +21,7 @@ export const MatrixQuestionInput: React.FC<MatrixQuestionInputProps> = ({
   value,
   onChange,
   disabled = false,
+  primaryColor = '#e86f32',
 }) => {
   const { rows, columns, matrixType, name } = element;
   const isMultiple = matrixType === 'multiple';
@@ -77,7 +79,7 @@ export const MatrixQuestionInput: React.FC<MatrixQuestionInputProps> = ({
             return (
               <tr
                 key={row.id || row.value || `row-${rIdx}`}
-                className={`transition-colors hover:bg-[#fcf4f2]/40 dark:hover:bg-[#e86f32]/10 ${
+                className={`transition-colors hover:bg-zinc-100/50 dark:hover:bg-zinc-800/50 ${
                   isEven ? 'bg-white dark:bg-zinc-900' : 'bg-zinc-50/40 dark:bg-zinc-850/40'
                 }`}
               >
@@ -111,7 +113,10 @@ export const MatrixQuestionInput: React.FC<MatrixQuestionInputProps> = ({
                           onChange={() => {
                             // Handled by td onClick for larger tap area
                           }}
-                          className={`h-4 w-4 text-[#e86f32] focus:ring-[#e86f32] accent-[#e86f32] cursor-pointer ${
+                          style={{
+                            accentColor: primaryColor,
+                          }}
+                          className={`h-4 w-4 cursor-pointer ${
                             isMultiple ? 'rounded' : 'rounded-full'
                           }`}
                         />

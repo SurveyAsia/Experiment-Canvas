@@ -18,6 +18,7 @@ interface PanelDynamicInputProps {
     onChange: (val: unknown) => void
   ) => React.ReactNode;
   disabled?: boolean;
+  primaryColor?: string;
 }
 
 export const PanelDynamicInput: React.FC<PanelDynamicInputProps> = ({
@@ -26,14 +27,18 @@ export const PanelDynamicInput: React.FC<PanelDynamicInputProps> = ({
   onChange,
   renderElement,
   disabled = false,
+  primaryColor = '#e86f32',
 }) => {
   const {
     templateElements = [],
     minPanelCount = 1,
     maxPanelCount = 5,
-    panelAddText = '+ Tambah Entri Riwayat',
+    panelAddText = 'Tambah Entri Riwayat',
     panelRemoveText = 'Hapus Entri Ini',
   } = element;
+
+  // Clean leading '+' so it does not duplicate the Plus icon
+  const cleanAddText = (panelAddText || 'Tambah Entri').replace(/^\+\s*/, '');
 
   const panels: PanelDynamicItemValue[] =
     Array.isArray(value) && value.length > 0
@@ -70,7 +75,7 @@ export const PanelDynamicInput: React.FC<PanelDynamicInputProps> = ({
           {/* Header of repeated panel */}
           <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-50 dark:bg-zinc-850/60 border-b border-zinc-200 dark:border-zinc-800">
             <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#e86f32]" />
+              <Layers className="w-4 h-4" style={{ color: primaryColor }} />
               <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
                 Entri #{pIdx + 1}
               </span>
@@ -113,10 +118,15 @@ export const PanelDynamicInput: React.FC<PanelDynamicInputProps> = ({
         <button
           type="button"
           onClick={handleAddPanel}
-          className="w-full py-2.5 px-4 rounded-xl border border-dashed border-[#f7d3c2] hover:border-[#e86f32] bg-[#fcf4f2]/70 hover:bg-[#fcf4f2] dark:bg-[#e86f32]/10 dark:hover:bg-[#e86f32]/20 text-[#e86f32] text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-xs"
+          style={{
+            borderColor: `${primaryColor}60`,
+            backgroundColor: `${primaryColor}10`,
+            color: primaryColor,
+          }}
+          className="w-full py-2.5 px-4 rounded-xl border border-dashed text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-xs hover:opacity-90 cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
-          <span>{panelAddText}</span>
+          <Plus className="w-4 h-4" style={{ color: primaryColor }} />
+          <span>{cleanAddText}</span>
           <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-normal">
             ({panels.length}/{maxPanelCount})
           </span>

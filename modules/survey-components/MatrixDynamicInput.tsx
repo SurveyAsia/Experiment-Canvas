@@ -14,6 +14,7 @@ interface MatrixDynamicInputProps {
   value: MatrixDynamicValue;
   onChange: (value: MatrixDynamicRow[]) => void;
   disabled?: boolean;
+  primaryColor?: string;
 }
 
 export const MatrixDynamicInput: React.FC<MatrixDynamicInputProps> = ({
@@ -21,13 +22,17 @@ export const MatrixDynamicInput: React.FC<MatrixDynamicInputProps> = ({
   value,
   onChange,
   disabled = false,
+  primaryColor = '#e86f32',
 }) => {
   const {
     columns,
     minRowCount = 1,
     maxRowCount = 10,
-    addRowText = '+ Tambah Baris Baru',
+    addRowText = 'Tambah Baris Baru',
   } = element;
+
+  // Clean leading '+' so it does not duplicate the Plus icon
+  const cleanAddRowText = (addRowText || 'Tambah Baris').replace(/^\+\s*/, '');
 
   // Initialize with at least minRowCount rows if value is empty
   const rows: MatrixDynamicRow[] =
@@ -125,10 +130,15 @@ export const MatrixDynamicInput: React.FC<MatrixDynamicInputProps> = ({
         <button
           type="button"
           onClick={handleAddRow}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#f7d3c2] bg-[#fcf4f2] text-[#e86f32] text-xs font-semibold hover:bg-[#f7d3c2]/40 transition-colors shadow-xs"
+          style={{
+            borderColor: `${primaryColor}60`,
+            backgroundColor: `${primaryColor}10`,
+            color: primaryColor,
+          }}
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border text-xs font-semibold hover:opacity-90 transition-opacity shadow-xs cursor-pointer"
         >
-          <Plus className="w-3.5 h-3.5" />
-          <span>{addRowText}</span>
+          <Plus className="w-3.5 h-3.5" style={{ color: primaryColor }} />
+          <span>{cleanAddRowText}</span>
         </button>
       )}
     </div>

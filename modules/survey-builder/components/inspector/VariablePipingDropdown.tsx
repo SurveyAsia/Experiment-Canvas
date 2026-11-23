@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Braces, Calculator, Search, X } from 'lucide-react';
+import { Braces, Calculator, Search, X, ChevronDown } from 'lucide-react';
 import { useBuilderStore } from '@/modules/survey-builder/store/useBuilderStore';
 import { getAvailablePipingQuestions } from '@/lib/expression-engine/textPiping';
 
@@ -64,16 +64,15 @@ export const VariablePipingDropdown: React.FC<VariablePipingDropdownProps> = ({
           setSearch('');
         }}
         title="Sisipkan jawaban dari pertanyaan lain secara dinamis (Text Piping)"
-        className={`inline-flex items-center gap-1 font-medium rounded-md transition-all border ${
-          size === 'xs' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
-        } ${
+        className={`inline-flex items-center gap-2 font-semibold rounded-md transition-all border shrink-0 cursor-pointer pl-2.5 pr-2.5 py-1.5 text-xs ${
           isOpen
             ? 'bg-[#e86f32] text-white border-[#e86f32] shadow-xs'
-            : 'bg-zinc-100 dark:bg-zinc-800/80 hover:bg-[#fcf4f2] dark:hover:bg-[#e86f32]/10 text-zinc-600 dark:text-zinc-300 hover:text-[#e86f32] border-zinc-200 dark:border-zinc-700/80'
+            : 'bg-zinc-100 dark:bg-zinc-800/80 hover:bg-[#fcf4f2] dark:hover:bg-[#e86f32]/10 text-zinc-600 dark:text-zinc-300 hover:text-[#e86f32] border-zinc-200 dark:border-zinc-700/80 shadow-2xs'
         }`}
       >
-        <Braces className="w-3 h-3 text-[#e86f32]" />
-        <span>{`{x}`} Sisipkan Jawaban</span>
+        <Braces className="w-3.5 h-3.5 text-[#e86f32] shrink-0" />
+        <span className="shrink-0 leading-none whitespace-nowrap">Sisipkan Jawaban</span>
+        <ChevronDown className={`w-3.5 h-3.5 ml-1 shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-180 text-white' : 'text-zinc-400'}`} />
       </button>
 
       {isOpen && (

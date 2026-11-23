@@ -26,6 +26,7 @@ interface FileUploadInputProps {
   value: UploadedFileItem[] | undefined;
   onChange: (value: UploadedFileItem[] | undefined) => void;
   disabled?: boolean;
+  primaryColor?: string;
 }
 
 export const FileUploadInput: React.FC<FileUploadInputProps> = ({
@@ -33,6 +34,7 @@ export const FileUploadInput: React.FC<FileUploadInputProps> = ({
   value = [],
   onChange,
   disabled = false,
+  primaryColor = '#e86f32',
 }) => {
   const { maxFileSizeMB, maxFiles, allowedExtensions } = element;
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -162,18 +164,31 @@ export const FileUploadInput: React.FC<FileUploadInputProps> = ({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           onClick={() => !disabled && fileInputRef.current?.click()}
+          style={{
+            borderColor: isDragOver ? primaryColor : undefined,
+            backgroundColor: isDragOver ? `${primaryColor}10` : undefined,
+          }}
           className={`relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all select-none ${
-            isDragOver
-              ? 'border-[#e86f32] bg-[#fcf4f2] dark:bg-[#e86f32]/10'
-              : 'border-zinc-300 dark:border-zinc-700 hover:border-[#e86f32] bg-zinc-50/50 dark:bg-zinc-800/30 hover:bg-zinc-100/50'
+            !isDragOver
+              ? 'border-zinc-300 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/30 hover:bg-zinc-100/50'
+              : ''
           }`}
         >
           <div className="flex flex-col items-center justify-center space-y-2">
-            <div className="w-10 h-10 rounded-full bg-[#fcf4f2] dark:bg-[#e86f32]/20 text-[#e86f32] flex items-center justify-center shadow-xs">
+            <div
+              style={{
+                backgroundColor: `${primaryColor}18`,
+                color: primaryColor,
+              }}
+              className="w-10 h-10 rounded-full flex items-center justify-center shadow-xs"
+            >
               <UploadCloud className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-xs font-semibold text-[#e86f32] hover:underline">
+              <span
+                style={{ color: primaryColor }}
+                className="text-xs font-semibold hover:underline"
+              >
                 Pilih Berkas dari Komputer
               </span>
               <span className="text-xs text-zinc-500"> atau seret ke area ini</span>
